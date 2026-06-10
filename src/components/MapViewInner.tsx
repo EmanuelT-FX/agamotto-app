@@ -118,7 +118,7 @@ export function MapViewInner({ data }: { data: MapDataResponse }) {
                       </li>
                     ))}
                     {points.length > 5 && (
-                      <li className="text-slate-500 text-xs">+{points.length - 5} más</li>
+                      <li className="text-slate-500 text-xs">+{points.length - 5} more</li>
                     )}
                   </ul>
                 </div>

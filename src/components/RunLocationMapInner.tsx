@@ -29,7 +29,7 @@ export default function RunLocationMapInner({ center }: { center: [number, numbe
       />
       <Marker position={center}>
         <Popup>
-          <span className="text-slate-800">Ubicación de esta cámara</span>
+          <span className="text-slate-800">This camera's location</span>
         </Popup>
       </Marker>
     </MapContainer>

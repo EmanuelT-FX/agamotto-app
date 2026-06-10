@@ -1,7 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import {
@@ -78,39 +79,42 @@ function formatDuration(sec?: number) {
 export default function RunDetailPage() {
   const params = useParams();
   const id = params.id as string;
-  const [run, setRun] = useState<Run | null>(null);
-  const [counts, setCounts] = useState<CountPoint[]>([]);
-  const [kpis, setKpis] = useState<KpiPoint[]>([]);
-  const [alerts, setAlerts] = useState<AlertPoint[]>([]);
-  const [intervals, setIntervals] = useState<IntervalPoint[]>([]);
-  const [predictions, setPredictions] = useState<PredictionPoint[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [aiInsights, setAiInsights] = useState<string[] | null>(null);
   const [aiLoading, setAiLoading] = useState(false);
   const [aiSource, setAiSource] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!id) return;
-    Promise.all([
-      getRun(id),
-      getRunCounts(id),
-      getRunKpis(id),
-      getRunAlerts(id),
-      getRunIntervals(id),
-      getRunPredictions(id),
-    ])
-      .then(([r, c, k, a, i, p]) => {
-        setRun(r);
-        setCounts(c.counts);
-        setKpis(k.kpis);
-        setAlerts(a.alerts);
-        setIntervals(i.intervals);
-        setPredictions(p.predictions);
-      })
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
-  }, [id]);
+  // React Query: cachea el detalle por run id. Volver a un run ya visto
+  // (dentro de staleTime) carga al instante sin refetchear.
+  const { data, isLoading: loading, error: queryError } = useQuery({
+    queryKey: ["run-detail", id],
+    enabled: !!id,
+    queryFn: async () => {
+      const [r, c, k, a, i, p] = await Promise.all([
+        getRun(id),
+        getRunCounts(id),
+        getRunKpis(id),
+        getRunAlerts(id),
+        getRunIntervals(id),
+        getRunPredictions(id),
+      ]);
+      return {
+        run: r,
+        counts: c.counts,
+        kpis: k.kpis,
+        alerts: a.alerts,
+        intervals: i.intervals,
+        predictions: p.predictions,
+      };
+    },
+  });
+
+  const run = data?.run ?? null;
+  const counts = data?.counts ?? [];
+  const kpis = data?.kpis ?? [];
+  const alerts = data?.alerts ?? [];
+  const intervals = data?.intervals ?? [];
+  const predictions = data?.predictions ?? [];
+  const error = queryError ? (queryError as Error).message : null;
 
   const videoUrl = run?.asset_urls?.["video_url"];
   const heatmapKeys = run?.asset_urls
@@ -161,7 +165,7 @@ export default function RunDetailPage() {
   if (loading) {
     return (
       <>
-        <Header title="Run" subtitle="Cargando..." />
+        <Header title="Run" subtitle="Loading..." />
         <div className="p-6">
           <div className="h-4 w-32 rounded bg-slate-700/50 animate-pulse mb-6" />
           <SkeletonRunDetail />
@@ -177,10 +181,10 @@ export default function RunDetailPage() {
         <div className="p-6">
           <Link href="/" className="inline-flex items-center gap-2 text-blue-400 hover:text-blue-300 text-sm mb-4">
             <ArrowLeft className="h-4 w-4" />
-            Volver
+            Back
           </Link>
           <div className="rounded-xl border border-red-500/30 bg-red-950/20 p-6 text-red-400">
-            {error || "Run no encontrado"}
+            {error || "Run not found"}
           </div>
         </div>
       </>
@@ -199,7 +203,7 @@ export default function RunDetailPage() {
           className="inline-flex items-center gap-2 text-slate-400 hover:text-slate-200 text-sm transition"
         >
           <ArrowLeft className="h-4 w-4" />
-          Volver al dashboard
+          Back to dashboard
         </Link>
 
         <RunSummaryText
@@ -214,7 +218,7 @@ export default function RunDetailPage() {
           <div className="flex items-center justify-between mb-4">
             <h3 className="text-sm font-medium text-[var(--text-secondary)] flex items-center gap-2">
               <Sparkles className="h-4 w-4 text-[var(--accent-violet)]" />
-              Insights del run
+              Run insights
               {aiSource && (
                 <span className="text-xs px-2 py-0.5 rounded bg-[var(--accent-violet-muted)] text-[var(--accent-violet)]">
                   {aiSource === "openai" ? "OpenAI" : aiSource === "ollama" ? "Ollama" : ""}
@@ -228,9 +232,9 @@ export default function RunDetailPage() {
                   const res = await postGenerateRunInsights(run.id);
                   setAiInsights(res.insights);
                   setAiSource(res.source);
-                  toast.success("Insights generados");
+                  toast.success("Insights generated");
                 } catch (e) {
-                  toast.error(e instanceof Error ? e.message : "Error al generar insights");
+                  toast.error(e instanceof Error ? e.message : "Error generating insights");
                 } finally {
                   setAiLoading(false);
                 }
@@ -241,12 +245,12 @@ export default function RunDetailPage() {
               {aiLoading ? (
                 <>
                   <span className="h-3 w-3 border-2 border-[var(--accent-violet)] border-t-transparent rounded-full animate-spin" />
-                  Generando…
+                  Generating…
                 </>
               ) : (
                 <>
                   <Sparkles className="h-3.5 w-3.5" />
-                  Generar insights con IA
+                  Generate insights with AI
                 </>
               )}
             </button>
@@ -262,7 +266,7 @@ export default function RunDetailPage() {
             </ul>
           ) : (
             <p className="text-sm text-[var(--text-tertiary)]">
-              Haz clic en "Generar insights con IA" para obtener un análisis de este run.
+              Click "Generate insights with AI" to get an analysis of this run.
             </p>
           )}
         </div>
@@ -272,7 +276,7 @@ export default function RunDetailPage() {
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
             <div className="flex items-center gap-2 text-slate-400 text-sm">
               <Clock className="h-4 w-4" />
-              Duración
+              Duration
             </div>
             <p className="mt-1 text-xl font-bold text-blue-400">{formatDuration(run.duration_sec)}</p>
           </div>
@@ -286,7 +290,7 @@ export default function RunDetailPage() {
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
             <div className="flex items-center gap-2 text-slate-400 text-sm">
               <BarChart3 className="h-4 w-4" />
-              Promedio
+              Average
             </div>
             <p className="mt-1 text-xl font-bold text-amber-400">
               {run.avg_total_count != null ? run.avg_total_count.toFixed(1) : "—"}
@@ -313,7 +317,7 @@ export default function RunDetailPage() {
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
             <div className="flex items-center gap-2 text-slate-400 text-sm">
               <Activity className="h-4 w-4" />
-              Fiabilidad
+              Reliability
             </div>
             <p className="mt-1 text-xl font-bold text-rose-400">
               {run.reliability_score != null
@@ -328,10 +332,10 @@ export default function RunDetailPage() {
           <div className="lg:col-span-2 rounded-xl border border-slate-800 bg-slate-900/50 overflow-hidden">
             <div className="p-4 border-b border-slate-800 flex items-center gap-2">
               <Film className="h-5 w-5 text-blue-400" />
-              <span className="font-medium text-slate-200">Grabación</span>
+              <span className="font-medium text-slate-200">Recording</span>
               {videoUrl && (
                 <span className="ml-2 text-xs text-emerald-400 bg-emerald-500/20 px-2 py-0.5 rounded">
-                  Disponible
+                  Available
                 </span>
               )}
             </div>
@@ -342,8 +346,8 @@ export default function RunDetailPage() {
                 <div className="text-center p-8">
                   <Play className="h-16 w-16 text-slate-600 mx-auto mb-4" />
                   <p className="text-slate-500 text-sm">
-                    Video no subido. Usa <code className="bg-slate-800 px-2 py-1 rounded">--save-video</code> al
-                    ejecutar el tracker y <code className="bg-slate-800 px-2 py-1 rounded">--upload-assets</code> al subir.
+                    Video not uploaded. Use <code className="bg-slate-800 px-2 py-1 rounded">--save-video</code> when
+                    running the tracker and <code className="bg-slate-800 px-2 py-1 rounded">--upload-assets</code> when uploading.
                   </p>
                 </div>
               )}
@@ -352,7 +356,7 @@ export default function RunDetailPage() {
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 overflow-hidden">
             <div className="p-4 border-b border-slate-800 flex items-center gap-2">
               <MapPin className="h-5 w-5 text-blue-400" />
-              <span className="font-medium text-slate-200">Ubicación</span>
+              <span className="font-medium text-slate-200">Location</span>
             </div>
             <div className="p-4 min-h-[280px] flex flex-col">
               <RunLocationMap
@@ -372,7 +376,7 @@ export default function RunDetailPage() {
         {/* Conteos en el tiempo (ECharts) */}
         {chartData.length > 0 && (
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
-            <h3 className="text-sm font-medium text-slate-300 mb-4">Conteos en el tiempo</h3>
+            <h3 className="text-sm font-medium text-slate-300 mb-4">Counts over time</h3>
             <RunCountsChart counts={chartData} categories={countCategories} />
           </div>
         )}
@@ -382,7 +386,7 @@ export default function RunDetailPage() {
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
             <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
               <h3 className="text-sm font-medium text-slate-300">
-                Predicciones ML · Real vs predicho
+                ML predictions · Actual vs predicted
                 {run.camera_name && (
                   <span className="ml-2 text-xs font-normal text-slate-500">
                     ({run.camera_name}
@@ -391,12 +395,12 @@ export default function RunDetailPage() {
                 )}
               </h3>
               <span className="text-xs px-2 py-1 rounded bg-violet-500/20 text-violet-400">
-                {run.camera_id ? "Por cámara" : "Por run"}
+                {run.camera_id ? "By camera" : "By run"}
               </span>
             </div>
             <RunPredictionsChart data={predictionsChartData} />
             <p className="mt-2 text-xs text-slate-500">
-              Predicciones específicas de este run. Con cámaras, se agruparán por camera_id.
+              Predictions specific to this run. With cameras, they'll be grouped by camera_id.
             </p>
           </div>
         )}
@@ -404,10 +408,10 @@ export default function RunDetailPage() {
         {/* Heatmap temporal interactivo (desde intervals) */}
         {intervals.length > 0 && (
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
-            <h3 className="text-sm font-medium text-slate-300 mb-4">Congestión por intervalo</h3>
+            <h3 className="text-sm font-medium text-slate-300 mb-4">Congestion by interval</h3>
             <RunIntervalsHeatmap intervals={intervals} />
             <p className="mt-2 text-xs text-slate-500">
-              Intensidad de color según promedio de conteos en cada intervalo temporal.
+              Color intensity by average counts in each time interval.
             </p>
           </div>
         )}
@@ -417,7 +421,7 @@ export default function RunDetailPage() {
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
             <h3 className="text-sm font-medium text-slate-300 mb-4 flex items-center gap-2">
               <Image className="h-4 w-4" />
-              Heatmaps y visualizaciones
+              Heatmaps and visualizations
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {heatmapUrls.map(({ key, url, label }) => (
@@ -445,7 +449,7 @@ export default function RunDetailPage() {
         {/* KPIs por clase (Tremor) */}
         {kpis.length > 0 && (
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
-            <h3 className="text-sm font-medium text-slate-300 mb-4">KPIs por clase</h3>
+            <h3 className="text-sm font-medium text-slate-300 mb-4">KPIs by class</h3>
             <div className="h-64">
               <RunKpisBarChart
                 data={kpis.map((k) => ({
@@ -476,7 +480,7 @@ export default function RunDetailPage() {
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
             <h3 className="text-sm font-medium text-slate-300 mb-4 flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-amber-400" />
-              Alertas ({alerts.length})
+              Alerts ({alerts.length})
             </h3>
             <div className="space-y-2">
               {alerts.slice(0, 10).map((a, i) => (
@@ -485,7 +489,7 @@ export default function RunDetailPage() {
                   className="flex items-center gap-3 py-2 px-3 rounded-lg bg-slate-800/50 border border-slate-700"
                 >
                   <span className="text-xs font-medium px-2 py-0.5 rounded bg-amber-500/20 text-amber-400">
-                    {a.type || "alerta"}
+                    {a.type || "alert"}
                   </span>
                   <span className="text-sm text-slate-300">
                     {a.rule || a.zone || a.class || "—"} · {formatDuration(a.duration_sec)}
@@ -493,7 +497,7 @@ export default function RunDetailPage() {
                 </div>
               ))}
               {alerts.length > 10 && (
-                <p className="text-sm text-slate-500">+{alerts.length - 10} más</p>
+                <p className="text-sm text-slate-500">+{alerts.length - 10} more</p>
               )}
             </div>
           </div>
@@ -501,7 +505,7 @@ export default function RunDetailPage() {
 
         {/* Links to reports */}
         <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
-          <h3 className="text-sm font-medium text-slate-300 mb-4">Reportes</h3>
+          <h3 className="text-sm font-medium text-slate-300 mb-4">Reports</h3>
           <div className="flex flex-wrap gap-3">
             {run.dashboard_url && (
               <a
@@ -522,24 +526,24 @@ export default function RunDetailPage() {
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-700 text-slate-200 hover:bg-slate-600 transition text-sm"
                 >
-                  Ver PDF
+                  View PDF
                 </a>
                 <button
                   type="button"
                   onClick={async () => {
                     try {
                       const blob = await fetch(run.report_url!).then((r) => r.blob());
-                      downloadBlob(blob, `reporte-${run.id}.pdf`);
-                      toast.success("PDF descargado");
+                      downloadBlob(blob, `report-${run.id}.pdf`);
+                      toast.success("PDF downloaded");
                     } catch {
                       window.open(run.report_url!, "_blank");
-                      toast.info("Abriendo PDF en nueva pestaña");
+                      toast.info("Opening PDF in new tab");
                     }
                   }}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30 transition text-sm"
                 >
                   <Download className="h-4 w-4" />
-                  Exportar PDF
+                  Export PDF
                 </button>
               </>
             ) : (
@@ -548,18 +552,18 @@ export default function RunDetailPage() {
                 onClick={async () => {
                   try {
                     const blob = await getRunReport(run.id);
-                    downloadBlob(blob, `reporte-${run.id}.pdf`);
-                    toast.success("PDF generado y descargado");
+                    downloadBlob(blob, `report-${run.id}.pdf`);
+                    toast.success("PDF generated and downloaded");
                   } catch (e) {
                     toast.error(
-                      e instanceof Error ? e.message : "Error al generar el PDF. Verifica que la API esté en ejecución."
+                      e instanceof Error ? e.message : "Error generating the PDF. Make sure the API is running."
                     );
                   }
                 }}
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-violet-500/20 text-violet-400 hover:bg-violet-500/30 transition text-sm"
               >
                 <Download className="h-4 w-4" />
-                Generar PDF (bajo demanda)
+                Generate PDF (on demand)
               </button>
             )}
           </div>

@@ -28,7 +28,7 @@ export function OnboardingCard({
   const hasCamera = camerasCount > 0;
   const hasFirstRun = totalRuns > 0;
 
-  // Solo mostrar si no ha subido su primer video y no han dismissado
+  // Only show until the user uploads their first video and hasn't dismissed it.
   const show = !hasFirstRun && !dismissed;
 
   const handleDismiss = () => {
@@ -46,7 +46,7 @@ export function OnboardingCard({
       <button
         onClick={handleDismiss}
         className="absolute right-3 top-3 p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:bg-[var(--bg-hover)] transition"
-        aria-label="Cerrar"
+        aria-label="Close"
       >
         <X className="h-4 w-4" />
       </button>
@@ -54,10 +54,10 @@ export function OnboardingCard({
       <div className="flex flex-col gap-4 max-w-xl">
         <div>
           <h3 className="text-lg font-semibold text-[var(--text-primary)]">
-            Bienvenido a Agamotto
+            Welcome to Agamotto
           </h3>
           <p className="text-sm text-[var(--text-secondary)] mt-1">
-            Completa estos pasos para empezar a analizar tráfico con IA.
+            Complete these steps to start analyzing traffic with AI.
           </p>
         </div>
 
@@ -76,11 +76,11 @@ export function OnboardingCard({
                     : "text-[var(--text-primary)]"
                 }
               >
-                Sitio configurado
+                Site configured
               </span>
               {!hasSite && (
                 <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                  Ejecuta la migración <code className="bg-[var(--bg-muted)] px-1 rounded">supabase_migration_sitio_institucion.sql</code> en Supabase o crea un sitio manualmente.
+                  Run the <code className="bg-[var(--bg-muted)] px-1 rounded">supabase_migration_sitio_institucion.sql</code> migration in Supabase or create a site manually.
                 </p>
               )}
             </div>
@@ -100,11 +100,11 @@ export function OnboardingCard({
                     : "text-[var(--text-primary)]"
                 }
               >
-                Cámara configurada
+                Camera configured
               </span>
               {!hasCamera && (
                 <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                  Incluida en la misma migración del sitio.
+                  Included in the same site migration.
                 </p>
               )}
             </div>
@@ -124,7 +124,7 @@ export function OnboardingCard({
                     : "text-[var(--text-primary)]"
                 }
               >
-                Sube tu primer video
+                Upload your first video
               </span>
             </div>
           </li>
@@ -135,7 +135,7 @@ export function OnboardingCard({
           className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[var(--accent-primary)] text-white font-medium hover:opacity-90 transition w-fit"
         >
           <Upload className="h-4 w-4" />
-          Ir a Subir video
+          Go to Upload
         </Link>
       </div>
     </div>

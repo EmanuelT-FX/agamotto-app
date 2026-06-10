@@ -13,12 +13,12 @@ const ROUTE_LABELS: Record<string, string> = {
   "": "Overview",
   runs: "Runs",
   analytics: "Analytics",
-  alerts: "Alertas",
-  map: "Mapa",
-  settings: "Configuración",
-  upload: "Subir video",
-  "data-quality": "Calidad de datos",
-  network: "Gráfico de redes",
+  alerts: "Alerts",
+  map: "Map",
+  settings: "Settings",
+  upload: "Upload",
+  "data-quality": "Data quality",
+  network: "Network graph",
 };
 
 export function Breadcrumbs({ items }: { items?: BreadcrumbItem[] }) {

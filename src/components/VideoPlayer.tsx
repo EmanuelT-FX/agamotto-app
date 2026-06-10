@@ -15,7 +15,7 @@ export function VideoPlayer({ url }: VideoPlayerProps) {
   const handleError = (e: React.SyntheticEvent<HTMLVideoElement, Event>) => {
     const target = e.target as HTMLVideoElement;
     const err = target.error;
-    const msg = err?.message || "No se pudo cargar el video";
+    const msg = err?.message || "Could not load the video";
     setError(msg);
     setLoading(false);
   };
@@ -31,13 +31,13 @@ export function VideoPlayer({ url }: VideoPlayerProps) {
         <div className="absolute inset-0 flex flex-col items-center justify-center p-6 bg-slate-900/80">
           <AlertCircle className="h-12 w-12 text-amber-400 mb-3" />
           <p className="text-sm text-slate-300 text-center mb-2">
-            Error al cargar el video
+            Error loading the video
           </p>
           <p className="text-xs text-slate-500 text-center mb-4 max-w-md">
             {error}
           </p>
           <p className="text-xs text-slate-500 text-center mb-4">
-            Verifica que el bucket &quot;detections&quot; sea <strong>público</strong> en Supabase
+            Make sure the &quot;detections&quot; bucket is <strong>public</strong> in Supabase
             (Storage → detections → Configuration).
           </p>
           <a
@@ -47,7 +47,7 @@ export function VideoPlayer({ url }: VideoPlayerProps) {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 text-sm"
           >
             <ExternalLink className="h-4 w-4" />
-            Abrir en nueva pestaña
+            Open in new tab
           </a>
         </div>
       ) : (

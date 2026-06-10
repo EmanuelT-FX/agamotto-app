@@ -12,7 +12,7 @@ const LoadableMap2D = dynamic(() => import("./MapViewInner").then((m) => m.MapVi
   ssr: false,
   loading: () => (
     <div className="h-[65vh] rounded-xl border border-slate-800 bg-slate-900/50 flex items-center justify-center">
-      <p className="text-slate-400">Cargando mapa 2D...</p>
+      <p className="text-slate-400">Loading 2D map...</p>
     </div>
   ),
 });
@@ -21,7 +21,7 @@ const LoadableMap3D = dynamic(() => import("./MapView3D").then((m) => m.MapView3
   ssr: false,
   loading: () => (
     <div className="h-[65vh] rounded-xl border border-slate-800 bg-slate-900/50 flex items-center justify-center">
-      <p className="text-slate-400">Cargando mapa 3D...</p>
+      <p className="text-slate-400">Loading 3D map...</p>
     </div>
   ),
 });
@@ -31,10 +31,10 @@ function formatDateForInput(d: Date) {
 }
 
 const DATE_PRESETS = [
-  { label: "Todo", days: 0 },
-  { label: "Últimos 7 días", days: 7 },
-  { label: "Últimos 30 días", days: 30 },
-  { label: "Últimos 90 días", days: 90 },
+  { label: "All", days: 0 },
+  { label: "Last 7 days", days: 7 },
+  { label: "Last 30 days", days: 30 },
+  { label: "Last 90 days", days: 90 },
 ];
 
 export function MapView() {
@@ -156,7 +156,7 @@ export function MapView() {
   if (loading && !data) {
     return (
       <div className="h-[60vh] rounded-xl border border-slate-800 bg-slate-900/50 flex items-center justify-center">
-        <p className="text-slate-400">Cargando datos del mapa...</p>
+        <p className="text-slate-400">Loading map data...</p>
       </div>
     );
   }
@@ -166,17 +166,17 @@ export function MapView() {
       <div className="h-[60vh] rounded-xl border border-slate-800 bg-slate-900/50 flex flex-col items-center justify-center gap-4">
         <p className="text-red-400">{error}</p>
         <p className="text-sm text-slate-500 max-w-md text-center">
-          Asegúrate de que la API esté corriendo (puerto 8000) y que hayas ejecutado la migración
+          Make sure the API is running (port 8000) and that you've run the
           <code className="block mt-2 bg-slate-800 px-2 py-1 rounded text-xs">
             supabase_migration_sites_cameras.sql
           </code>
-          en Supabase.
+          migration in Supabase.
         </p>
         <button
           onClick={load}
           className="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-sm"
         >
-          Reintentar
+          Retry
         </button>
       </div>
     );
@@ -185,15 +185,15 @@ export function MapView() {
   if (!data || (data.map_points.length === 0 && data.cameras.length === 0)) {
     return (
       <div className="h-[60vh] rounded-xl border border-slate-800 bg-slate-900/50 flex flex-col items-center justify-center gap-4">
-        <p className="text-slate-400">No hay datos para mostrar en el mapa.</p>
+        <p className="text-slate-400">No data to show on the map.</p>
         <p className="text-sm text-slate-500 max-w-lg text-center">
           {filters.run_id ? (
-            <>No se encontró el run <code className="bg-slate-800 px-1 rounded">{filters.run_id}</code>. Prueba otro ID o limpia los filtros.</>
+            <>Run <code className="bg-slate-800 px-1 rounded">{filters.run_id}</code> not found. Try another ID or clear the filters.</>
           ) : (
             <>
-              Procesa videos con <code className="bg-slate-800 px-1 rounded">--site-id site-demo
-              --camera-id camera-demo --camera-lat 25.1972 --camera-lng 55.2744</code> y súbelos a
-              Supabase. Los runs sin coordenadas aparecerán en la ubicación demo.
+              Process videos with <code className="bg-slate-800 px-1 rounded">--site-id site-demo
+              --camera-id camera-demo --camera-lat 25.1972 --camera-lng 55.2744</code> and upload them to
+              Supabase. Runs without coordinates will appear at the demo location.
             </>
           )}
         </p>
@@ -201,7 +201,7 @@ export function MapView() {
           onClick={clearFilters}
           className="px-4 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 text-slate-200 text-sm"
         >
-          Limpiar filtros
+          Clear filters
         </button>
       </div>
     );
@@ -213,7 +213,7 @@ export function MapView() {
       <div className="flex flex-wrap items-center gap-3 p-4 rounded-xl border border-slate-800 bg-slate-900/50">
         <div className="flex items-center gap-2 text-slate-400">
           <Filter className="h-4 w-4" />
-          <span className="text-sm font-medium">Filtros</span>
+          <span className="text-sm font-medium">Filters</span>
         </div>
         <div className="h-6 w-px bg-slate-700" />
         <select
@@ -241,7 +241,7 @@ export function MapView() {
             setFilters((f) => ({ ...f, camera_id: e.target.value || undefined }))
           }
         >
-          <option value="">Todas las cámaras</option>
+          <option value="">All cameras</option>
           {(filters.site_id ? camerasForSite : data?.cameras ?? []).map((c) => (
             <option key={c.id} value={c.id}>
               {c.name}
@@ -285,7 +285,7 @@ export function MapView() {
           ) : (
             <ChevronDown className="h-4 w-4" />
           )}
-          Filtros avanzados
+          Advanced filters
         </button>
       </div>
 
@@ -316,7 +316,7 @@ export function MapView() {
             </div>
             <div>
               <label className="block text-xs text-slate-500 mb-1.5">
-                Congestión mínima (promedio)
+                Minimum congestion (average)
               </label>
               <div className="flex gap-2">
                 <input
@@ -375,9 +375,9 @@ export function MapView() {
 
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4 text-sm text-slate-500">
-          <span>{data.map_points.length} puntos de congestión</span>
+          <span>{data.map_points.length} congestion points</span>
           <span>·</span>
-          <span>{data.cameras.length} cámaras</span>
+          <span>{data.cameras.length} cameras</span>
         </div>
         <div className="flex rounded-lg border border-slate-700 overflow-hidden">
           <button
@@ -409,7 +409,7 @@ export function MapView() {
           <LoadableMap2D data={data} />
         ) : mapboxToken === null ? (
           <div className="h-full rounded-xl border border-slate-800 bg-slate-900/50 flex items-center justify-center">
-            <p className="text-slate-400">Cargando vista 3D...</p>
+            <p className="text-slate-400">Loading 3D view...</p>
           </div>
         ) : (
           <LoadableMap3D data={data} mapboxToken={mapboxToken} />

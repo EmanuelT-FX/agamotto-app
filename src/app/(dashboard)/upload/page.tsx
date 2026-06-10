@@ -69,12 +69,12 @@ export default function UploadPage() {
           progressRef.current = null;
         }
         setProgress(100);
-        if (s.status === "done") toast.success("Video procesado correctamente");
+        if (s.status === "done") toast.success("Video processed successfully");
         if (s.error) setError(s.error);
         if (typeof sessionStorage !== "undefined") sessionStorage.removeItem(STORAGE_KEY);
       }
     } catch {
-      const msg = "Job no encontrado o expirado. El procesamiento pudo haber fallado (memoria, crash). Prueba con un video más corto.";
+      const msg = "Job not found or expired. Processing may have failed (memory, crash). Try a shorter video.";
       setStatus("error");
       setError(msg);
       setProgress(0);
@@ -119,7 +119,7 @@ export default function UploadPage() {
         setProgress(p);
       }, (ESTIMATED_PROCESSING_SEC * 1000) / 80);
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Error al subir";
+      const msg = e instanceof Error ? e.message : "Upload failed";
       setError(msg);
       toast.error(msg);
     } finally {
@@ -171,9 +171,9 @@ export default function UploadPage() {
   return (
     <>
       <Header
-        title="Subir video"
-        subtitle="Análisis de tráfico desde archivo de video"
-        breadcrumbs={[{ label: "Subir video" }]}
+        title="Upload video"
+        subtitle="Traffic analysis from a video file"
+        breadcrumbs={[{ label: "Upload" }]}
       />
       <div className="p-6 max-w-4xl">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -200,10 +200,10 @@ export default function UploadPage() {
                   >
                     <Upload className="h-12 w-12 text-[var(--text-muted)]" />
                     <span className="text-sm text-[var(--text-secondary)]">
-                      {file ? file.name : "Arrastra o selecciona un video"}
+                      {file ? file.name : "Drag or select a video"}
                     </span>
                     <span className="text-xs text-[var(--text-muted)]">
-                      {EXT.join(", ")} · Máx {MAX_MB}MB
+                      {EXT.join(", ")} · Max {MAX_MB}MB
                     </span>
                   </label>
                 </div>
@@ -211,14 +211,14 @@ export default function UploadPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5">
-                      Sitio
+                      Site
                     </label>
                     <select
                       value={siteId}
                       onChange={(e) => setSiteId(e.target.value)}
                       className="w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-4 py-2 text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)]/30"
                     >
-                      <option value="">Sin asociar</option>
+                      <option value="">Unassigned</option>
                       {sites.map((s) => (
                         <option key={s.id} value={s.id}>
                           {s.name}
@@ -228,7 +228,7 @@ export default function UploadPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-[var(--text-secondary)] mb-1.5">
-                      Cámara
+                      Camera
                     </label>
                     <select
                       value={cameraId}
@@ -236,7 +236,7 @@ export default function UploadPage() {
                       disabled={!siteId}
                       className="w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-4 py-2 text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)]/30 disabled:opacity-50"
                     >
-                      <option value="">Sin asociar</option>
+                      <option value="">Unassigned</option>
                       {cameras.map((c) => (
                         <option key={c.id} value={c.id}>
                           {c.name}
@@ -247,10 +247,10 @@ export default function UploadPage() {
                 </div>
 
                 {file && !validExt && (
-                  <p className="text-sm text-[var(--accent-rose)]">Formato no soportado. Usa: {EXT.join(", ")}</p>
+                  <p className="text-sm text-[var(--accent-rose)]">Unsupported format. Use: {EXT.join(", ")}</p>
                 )}
                 {file && !validSize && (
-                  <p className="text-sm text-[var(--accent-rose)]">El archivo supera {MAX_MB}MB</p>
+                  <p className="text-sm text-[var(--accent-rose)]">File exceeds {MAX_MB}MB</p>
                 )}
 
                 <button
@@ -261,12 +261,12 @@ export default function UploadPage() {
                   {loading ? (
                     <>
                       <Loader2 className="h-4 w-4 animate-spin" />
-                      Subiendo…
+                      Uploading…
                     </>
                   ) : (
                     <>
                       <Upload className="h-4 w-4" />
-                      Analizar video
+                      Analyze video
                     </>
                   )}
                 </button>
@@ -285,11 +285,11 @@ export default function UploadPage() {
             <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-6">
               <h3 className="text-sm font-medium text-[var(--text-secondary)] mb-4 flex items-center gap-2">
                 <Film className="h-4 w-4" />
-                Estado del procesamiento
+                Processing status
               </h3>
               {!status && !loading && (
                 <p className="text-sm text-[var(--text-muted)]">
-                  Selecciona un video y haz clic en "Analizar video" para iniciar.
+                  Select a video and click "Analyze video" to start.
                 </p>
               )}
               {(status === "processing" || loading) && (
@@ -297,12 +297,12 @@ export default function UploadPage() {
                   <div className="flex items-center gap-3">
                     <Loader2 className="h-5 w-5 animate-spin text-[var(--accent-blue)] shrink-0" />
                     <span className="text-sm text-[var(--text-secondary)]">
-                      {loading ? "Subiendo archivo…" : "Procesando video (1–3 min típico)…"}
+                      {loading ? "Uploading file…" : "Processing video (1–3 min typical)…"}
                     </span>
                   </div>
                   <div className="space-y-2">
                     <div className="flex justify-between text-xs text-[var(--text-muted)]">
-                      <span>Progreso</span>
+                      <span>Progress</span>
                       <span>{progress}%</span>
                     </div>
                     <div className="h-2 rounded-full bg-[var(--bg-muted)] overflow-hidden">
@@ -312,7 +312,7 @@ export default function UploadPage() {
                       />
                     </div>
                     <p className="text-xs text-[var(--text-tertiary)]">
-                      Se analizan ~30 s de video. Los resultados aparecerán en Runs.
+                      ~30 s of video are analyzed. Results will appear in Runs.
                     </p>
                   </div>
                 </div>
@@ -321,14 +321,14 @@ export default function UploadPage() {
                 <div className="space-y-3">
                   <div className="flex items-center gap-3">
                     <CheckCircle2 className="h-5 w-5 text-[var(--accent-emerald)] shrink-0" />
-                    <span className="text-sm text-[var(--text-secondary)]">Procesado correctamente</span>
+                    <span className="text-sm text-[var(--text-secondary)]">Processed successfully</span>
                   </div>
                   <Link
                     href="/runs"
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--accent-blue-muted)] text-[var(--accent-blue)] hover:opacity-90 transition text-sm font-medium"
                   >
                     <BarChart3 className="h-4 w-4" />
-                    Ver runs →
+                    View runs →
                   </Link>
                 </div>
               )}
@@ -337,7 +337,7 @@ export default function UploadPage() {
                   <div className="flex items-start gap-3">
                     <XCircle className="h-5 w-5 text-[var(--accent-rose)] shrink-0 mt-0.5" />
                     <div className="text-sm text-[var(--text-muted)]">
-                      {error ? error : "Error en el procesamiento. Prueba con un video más corto."}
+                      {error ? error : "Processing error. Try a shorter video."}
                     </div>
                   </div>
                   <button
@@ -352,19 +352,19 @@ export default function UploadPage() {
                     }}
                     className="text-sm font-medium text-[var(--accent-blue)] hover:underline"
                   >
-                    Intentar de nuevo
+                    Try again
                   </button>
                 </div>
               )}
             </div>
 
             <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-5">
-              <h3 className="text-sm font-medium text-[var(--text-secondary)] mb-3">¿Qué se analiza?</h3>
+              <h3 className="text-sm font-medium text-[var(--text-secondary)] mb-3">What is analyzed?</h3>
               <ul className="text-xs text-[var(--text-muted)] space-y-2">
-                <li>· Detección de personas y vehículos (YOLO)</li>
-                <li>· Conteos por segundo y KPIs</li>
-                <li>· Predicciones ML de flujo</li>
-                <li>· Subida a Supabase para reportes</li>
+                <li>· Person and vehicle detection (YOLO)</li>
+                <li>· Per-second counts and KPIs</li>
+                <li>· ML flow predictions</li>
+                <li>· Upload to Supabase for reports</li>
               </ul>
             </div>
           </div>

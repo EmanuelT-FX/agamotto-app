@@ -47,7 +47,7 @@ export function AuthButton() {
       title={user.email}
     >
       <LogOut className="h-5 w-5 shrink-0" />
-      <span className="text-[10px] leading-tight text-center">Salir</span>
+      <span className="text-[10px] leading-tight text-center">Sign out</span>
     </button>
   );
 }

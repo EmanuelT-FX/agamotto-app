@@ -2,7 +2,7 @@
 
 import ReactECharts from "echarts-for-react";
 
-const BAR_COLORS = { Promedio: "#3b82f6", Máximo: "#10b981" };
+const BAR_COLORS = { Average: "#3b82f6", Maximum: "#10b981" };
 
 interface RunKpisBarChartProps {
   data: Array<{ class: string; avg: number; max: number }>;
@@ -11,8 +11,8 @@ interface RunKpisBarChartProps {
 export function RunKpisBarChart({ data }: RunKpisBarChartProps) {
   const chartData = data.map((d) => ({
     clase: d.class === "total" ? "Total" : d.class.charAt(0).toUpperCase() + d.class.slice(1),
-    Promedio: d.avg,
-    Máximo: d.max,
+    Average: d.avg,
+    Maximum: d.max,
   }));
 
   const classes = chartData.map((d) => d.clase);
@@ -26,7 +26,7 @@ export function RunKpisBarChart({ data }: RunKpisBarChartProps) {
       textStyle: { color: "#e2e8f0", fontSize: 12 },
     },
     legend: {
-      data: ["Promedio", "Máximo"],
+      data: ["Average", "Maximum"],
       top: 0,
       right: 0,
       textStyle: { color: "#e2e8f0", fontSize: 11 },
@@ -48,8 +48,8 @@ export function RunKpisBarChart({ data }: RunKpisBarChartProps) {
       splitLine: { lineStyle: { color: "#334155", type: "dashed" } },
     },
     series: [
-      { name: "Promedio", type: "bar", data: chartData.map((d) => d.Promedio), itemStyle: { color: BAR_COLORS.Promedio } },
-      { name: "Máximo", type: "bar", data: chartData.map((d) => d.Máximo), itemStyle: { color: BAR_COLORS.Máximo } },
+      { name: "Average", type: "bar", data: chartData.map((d) => d.Average), itemStyle: { color: BAR_COLORS.Average } },
+      { name: "Maximum", type: "bar", data: chartData.map((d) => d.Maximum), itemStyle: { color: BAR_COLORS.Maximum } },
     ],
   };
 

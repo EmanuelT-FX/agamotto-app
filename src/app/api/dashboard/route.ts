@@ -27,7 +27,7 @@ function isAllowedUrl(url: string): boolean {
 export async function GET(req: NextRequest) {
   const url = req.nextUrl.searchParams.get("url");
   if (!url) {
-    return NextResponse.json({ error: "Falta el parámetro url" }, { status: 400 });
+    return NextResponse.json({ error: "Missing url parameter" }, { status: 400 });
   }
 
   if (!isAllowedUrl(url)) {

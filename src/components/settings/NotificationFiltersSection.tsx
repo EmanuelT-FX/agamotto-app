@@ -75,10 +75,10 @@ export function NotificationFiltersSection() {
     <section className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-6">
       <h2 className="text-base font-semibold text-[var(--text-primary)] flex items-center gap-2 mb-4">
         <Filter className="h-5 w-5 text-[var(--accent-primary)]" />
-        Filtros de notificaciones
+        Notification filters
       </h2>
       <p className="text-sm text-[var(--text-secondary)] mb-4">
-        Elige para qué sitios, cámaras y tipos de alerta enviar email. Si no seleccionas ninguno, se notifica todo.
+        Choose which sites, cameras and alert types to email about. If you select none, everything is notified.
       </p>
 
       <div className="space-y-4">
@@ -89,11 +89,11 @@ export function NotificationFiltersSection() {
             onChange={(e) => setEnabled(e.target.checked)}
             className="rounded border-[var(--border-default)]"
           />
-          <span className="text-sm">Notificaciones activadas</span>
+          <span className="text-sm">Notifications enabled</span>
         </label>
 
         <div>
-          <p className="text-xs font-medium text-[var(--text-muted)] mb-2">Solo estos sitios (vacío = todos)</p>
+          <p className="text-xs font-medium text-[var(--text-muted)] mb-2">Only these sites (empty = all)</p>
           <div className="flex flex-wrap gap-2">
             {sites.map((s) => (
               <button
@@ -109,13 +109,13 @@ export function NotificationFiltersSection() {
               </button>
             ))}
             {sites.length === 0 && (
-              <span className="text-xs text-[var(--text-muted)]">Sin sitios configurados</span>
+              <span className="text-xs text-[var(--text-muted)]">No sites configured</span>
             )}
           </div>
         </div>
 
         <div>
-          <p className="text-xs font-medium text-[var(--text-muted)] mb-2">Solo estas cámaras (vacío = todas)</p>
+          <p className="text-xs font-medium text-[var(--text-muted)] mb-2">Only these cameras (empty = all)</p>
           <div className="flex flex-wrap gap-2">
             {cameras.map((c) => (
               <button
@@ -131,13 +131,13 @@ export function NotificationFiltersSection() {
               </button>
             ))}
             {cameras.length === 0 && (
-              <span className="text-xs text-[var(--text-muted)]">Sin cámaras configuradas</span>
+              <span className="text-xs text-[var(--text-muted)]">No cameras configured</span>
             )}
           </div>
         </div>
 
         <div>
-          <p className="text-xs font-medium text-[var(--text-muted)] mb-2">Solo estos tipos de alerta (vacío = todos)</p>
+          <p className="text-xs font-medium text-[var(--text-muted)] mb-2">Only these alert types (empty = all)</p>
           <div className="flex flex-wrap gap-2">
             {uniqueTypes.length > 0 ? (
               uniqueTypes.map((t) => (
@@ -154,7 +154,7 @@ export function NotificationFiltersSection() {
                 </button>
               ))
             ) : (
-              <span className="text-xs text-[var(--text-muted)]">Aún no hay alertas. Los tipos aparecerán aquí.</span>
+              <span className="text-xs text-[var(--text-muted)]">No alerts yet. Types will appear here.</span>
             )}
           </div>
         </div>
@@ -162,7 +162,7 @@ export function NotificationFiltersSection() {
         {saving && (
           <div className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
             <Loader2 className="h-3 w-3 animate-spin" />
-            Guardando…
+            Saving…
           </div>
         )}
       </div>

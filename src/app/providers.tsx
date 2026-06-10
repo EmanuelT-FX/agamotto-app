@@ -9,8 +9,13 @@ export function Providers({ children }: { children: React.ReactNode }) {
       new QueryClient({
         defaultOptions: {
           queries: {
-            staleTime: 60 * 1000, // 1 min
+            // Datos "frescos" 5 min: al revisitar una página dentro de ese lapso
+            // no se refetchea (carga instantánea desde cache).
+            staleTime: 5 * 60 * 1000,
+            // Mantener en cache 30 min aunque la página se desmonte (navegación).
+            gcTime: 30 * 60 * 1000,
             refetchOnWindowFocus: false,
+            retry: 1,
           },
         },
       })

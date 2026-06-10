@@ -32,19 +32,19 @@ export function CompareRunsModal({ runs, onClose }: CompareRunsModalProps) {
   const handleExport = async () => {
     const ids = Array.from(selected);
     if (ids.length < 2) {
-      setError("Selecciona al menos 2 runs para comparar.");
-      toast.error("Selecciona al menos 2 runs");
+      setError("Select at least 2 runs to compare.");
+      toast.error("Select at least 2 runs");
       return;
     }
     setError(null);
     setLoading(true);
     try {
       const blob = await postCompareRuns(ids);
-      downloadBlob(blob, `comparativo-${ids.slice(0, 3).join("-")}.pdf`);
-      toast.success("PDF comparativo descargado");
+      downloadBlob(blob, `comparison-${ids.slice(0, 3).join("-")}.pdf`);
+      toast.success("Comparison PDF downloaded");
       onClose();
     } catch (e) {
-      const msg = e instanceof Error ? e.message : "Error al generar el PDF";
+      const msg = e instanceof Error ? e.message : "Error generating the PDF";
       setError(msg);
       toast.error(msg);
     } finally {
@@ -56,7 +56,7 @@ export function CompareRunsModal({ runs, onClose }: CompareRunsModalProps) {
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm">
       <div className="w-full max-w-lg rounded-xl border border-slate-800 bg-slate-900 shadow-2xl">
         <div className="flex items-center justify-between p-4 border-b border-slate-800">
-          <h3 className="text-lg font-semibold text-slate-200">Comparar runs</h3>
+          <h3 className="text-lg font-semibold text-slate-200">Compare runs</h3>
           <button
             onClick={onClose}
             className="p-2 rounded-lg text-slate-400 hover:bg-slate-800 hover:text-slate-200 transition"
@@ -66,8 +66,8 @@ export function CompareRunsModal({ runs, onClose }: CompareRunsModalProps) {
         </div>
         <div className="p-4 space-y-4">
           <p className="text-sm text-slate-400">
-            Selecciona 2-10 runs para generar un reporte PDF comparativo con gráficos superpuestos,
-            heatmaps lado a lado y tabla de diferencias.
+            Select 2-10 runs to generate a comparison PDF report with overlaid charts,
+            side-by-side heatmaps and a differences table.
           </p>
           {error && (
             <div className="flex items-center gap-2 p-3 rounded-lg bg-red-950/30 border border-red-500/30 text-red-400 text-sm">
@@ -96,7 +96,7 @@ export function CompareRunsModal({ runs, onClose }: CompareRunsModalProps) {
             ))}
           </div>
           <p className="text-xs text-slate-500">
-            {selected.size} seleccionados (mín 2, máx 10)
+            {selected.size} selected (min 2, max 10)
           </p>
         </div>
         <div className="flex justify-end gap-2 p-4 border-t border-slate-800">
@@ -104,7 +104,7 @@ export function CompareRunsModal({ runs, onClose }: CompareRunsModalProps) {
             onClick={onClose}
             className="px-4 py-2 rounded-lg border border-slate-700 text-slate-300 hover:bg-slate-800 transition"
           >
-            Cancelar
+            Cancel
           </button>
           <button
             onClick={handleExport}
@@ -112,7 +112,7 @@ export function CompareRunsModal({ runs, onClose }: CompareRunsModalProps) {
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-500/20 text-blue-400 hover:bg-blue-500/30 disabled:opacity-50 disabled:cursor-not-allowed transition"
           >
             <FileDown className="h-4 w-4" />
-            {loading ? "Generando…" : "Generar PDF comparativo"}
+            {loading ? "Generating…" : "Generate comparison PDF"}
           </button>
         </div>
       </div>

@@ -68,7 +68,7 @@ export function GlobalSearch() {
         <input
           ref={inputRef}
           type="search"
-          placeholder="Buscar runs, sitios, cámaras... (⌘K)"
+          placeholder="Search runs, sites, cameras... (⌘K)"
           value={q}
           onChange={(e) => setQ(e.target.value)}
           onFocus={() => setOpen(true)}
@@ -85,7 +85,7 @@ export function GlobalSearch() {
         >
           {!hasResults ? (
             <div className="p-4 text-[var(--text-muted)] text-sm">
-              {loading ? "Buscando..." : "Sin resultados"}
+              {loading ? "Searching..." : "No results"}
             </div>
           ) : (
             <div className="py-2">

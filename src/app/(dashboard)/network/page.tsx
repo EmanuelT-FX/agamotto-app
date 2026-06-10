@@ -392,11 +392,11 @@ export default function NetworkPage() {
   return (
     <div className="min-h-screen">
       <Header
-        title="Gráfico de redes"
-        subtitle="Sitios, cámaras y runs · estilo Gephi"
+        title="Network graph"
+        subtitle="Sites, cameras and runs · Gephi style"
         breadcrumbs={[
           { label: "Dashboard", href: "/" },
-          { label: "Gráfico de redes", href: "/network" },
+          { label: "Network graph", href: "/network" },
         ]}
       />
       <main className="p-6 space-y-4">
@@ -408,7 +408,7 @@ export default function NetworkPage() {
               onChange={(e) => setIncludeRuns(e.target.checked)}
               className="rounded border-[var(--border-default)] bg-[var(--bg-elevated)]"
             />
-            <span className="text-sm text-[var(--text-secondary)]">Incluir runs (hasta 80)</span>
+            <span className="text-sm text-[var(--text-secondary)]">Include runs (up to 80)</span>
           </label>
           <label className="flex items-center gap-2 cursor-pointer">
             <input
@@ -417,7 +417,7 @@ export default function NetworkPage() {
               onChange={(e) => setShowCommunities(e.target.checked)}
               className="rounded border-[var(--border-default)] bg-[var(--bg-elevated)]"
             />
-            <span className="text-sm text-[var(--text-secondary)]">Colorear por comunidad (Louvain)</span>
+            <span className="text-sm text-[var(--text-secondary)]">Color by community (Louvain)</span>
           </label>
           <div className="flex items-center gap-2">
             <LayoutGrid className="h-4 w-4 text-[var(--text-muted)]" />
@@ -429,18 +429,18 @@ export default function NetworkPage() {
               <option value="force">Force-directed</option>
               <option value="circular">Circular</option>
               <option value="radial">Radial</option>
-              <option value="hierarchical">Jerárquico (Dagre)</option>
+              <option value="hierarchical">Hierarchical (Dagre)</option>
             </select>
           </div>
           {timeBuckets.length > 0 && (
             <div className="flex items-center gap-2">
-              <span className="text-sm text-[var(--text-muted)]">Hasta:</span>
+              <span className="text-sm text-[var(--text-muted)]">Up to:</span>
               <select
                 value={temporalDate ?? ""}
                 onChange={(e) => setTemporalDate(e.target.value || null)}
                 className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-2 py-1.5 text-sm"
               >
-                <option value="">Todo</option>
+                <option value="">All</option>
                 {timeBuckets.map((d) => (
                   <option key={d} value={d}>{d}</option>
                 ))}
@@ -466,11 +466,11 @@ export default function NetworkPage() {
           <div className="flex flex-wrap gap-4 text-sm text-[var(--text-muted)]">
             <span className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-[var(--accent-primary)]" />
-              Sitios
+              Sites
             </span>
             <span className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-[var(--accent-violet)]" />
-              Cámaras
+              Cameras
             </span>
             {includeRuns && (
               <span className="flex items-center gap-1.5">
@@ -483,7 +483,7 @@ export default function NetworkPage() {
 
         <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] overflow-hidden relative">
           <div className="absolute top-3 left-3 z-10 text-xs text-[var(--text-muted)]">
-            Arrastra nodos · Zoom con rueda · Click en nodo para detalles
+            Drag nodes · Scroll to zoom · Click a node for details
           </div>
           <div ref={containerRef} className="h-[600px] w-full">
             {graphData.nodes.length > 0 ? (
@@ -495,8 +495,8 @@ export default function NetworkPage() {
                   const node = n as GraphNode;
                   const parts = [node.name, node.type];
                   if (node.runsCount != null) parts.push(`${node.runsCount} runs`);
-                  if (node.degree != null) parts.push(`grado: ${node.degree}`);
-                  if (node.community != null && showCommunities) parts.push(`comunidad ${node.community}`);
+                  if (node.degree != null) parts.push(`degree: ${node.degree}`);
+                  if (node.community != null && showCommunities) parts.push(`community ${node.community}`);
                   return parts.join(" · ");
                 }}
                 nodeVal="val"
@@ -516,7 +516,7 @@ export default function NetworkPage() {
               />
             ) : (
               <div className="h-full flex items-center justify-center text-[var(--text-muted)]">
-                No hay datos para mostrar. Añade sitios y cámaras.
+                No data to show. Add sites and cameras.
               </div>
             )}
           </div>
@@ -524,7 +524,7 @@ export default function NetworkPage() {
 
         {highlightNode && (
           <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-5">
-            <h3 className="text-sm font-medium text-[var(--text-muted)] mb-2">Nodo seleccionado</h3>
+            <h3 className="text-sm font-medium text-[var(--text-muted)] mb-2">Selected node</h3>
             <div className="flex items-center gap-3 flex-wrap">
               {highlightNode.type === "site" && (
                 <MapPin className="h-5 w-5 text-[var(--accent-primary)]" />
@@ -538,12 +538,12 @@ export default function NetworkPage() {
               <div>
                 <p className="font-medium text-[var(--text-primary)]">{highlightNode.name}</p>
                 <p className="text-sm text-[var(--text-tertiary)]">
-                  {highlightNode.type === "site" && "Sitio"}
-                  {highlightNode.type === "camera" && "Cámara"}
+                  {highlightNode.type === "site" && "Site"}
+                  {highlightNode.type === "camera" && "Camera"}
                   {highlightNode.type === "run" && "Run"}
                   {highlightNode.runsCount != null && ` · ${highlightNode.runsCount} runs`}
-                  {highlightNode.degree != null && ` · grado: ${highlightNode.degree}`}
-                  {highlightNode.community != null && ` · comunidad ${highlightNode.community}`}
+                  {highlightNode.degree != null && ` · degree: ${highlightNode.degree}`}
+                  {highlightNode.community != null && ` · community ${highlightNode.community}`}
                 </p>
               </div>
               {highlightNode.type === "run" && typeof highlightNode.metadata?.run_id === "string" && (
@@ -551,7 +551,7 @@ export default function NetworkPage() {
                   href={`/runs/${highlightNode.metadata.run_id}`}
                   className="ml-auto text-sm text-[var(--accent-primary)] hover:underline"
                 >
-                  Ver run →
+                  View run →
                 </Link>
               )}
               {highlightNode.type === "site" && typeof highlightNode.metadata?.site_id === "string" && (
@@ -559,7 +559,7 @@ export default function NetworkPage() {
                   href={`/map?site_id=${highlightNode.metadata.site_id}`}
                   className="ml-auto text-sm text-[var(--accent-primary)] hover:underline"
                 >
-                  Ver en mapa →
+                  View on map →
                 </Link>
               )}
               {highlightNode.type === "camera" && typeof highlightNode.metadata?.camera_id === "string" && (
@@ -567,7 +567,7 @@ export default function NetworkPage() {
                   href={`/map?camera_id=${highlightNode.metadata.camera_id}`}
                   className="ml-auto text-sm text-[var(--accent-primary)] hover:underline"
                 >
-                  Ver en mapa →
+                  View on map →
                 </Link>
               )}
             </div>

@@ -47,10 +47,10 @@ export function PredictionsAggregated({
     return (
       <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
         <h3 className="text-sm font-medium text-slate-300 mb-4">
-          Predicciones agregadas por cámara/sitio
+          Aggregated predictions by camera/site
         </h3>
         <p className="text-slate-500 text-sm py-8 text-center">
-          Sin predicciones aún. Ejecuta el tracker con predicciones ML.
+          No predictions yet. Run the tracker with ML predictions.
         </p>
       </div>
     );
@@ -61,7 +61,7 @@ export function PredictionsAggregated({
       {/* Por cámara */}
       <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
         <h3 className="text-sm font-medium text-slate-300 mb-4">
-          Predicciones ML por cámara
+          ML predictions by camera
         </h3>
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
@@ -107,7 +107,7 @@ export function PredictionsAggregated({
         </div>
         {onCameraClick && (
           <p className="text-xs text-slate-500 mt-2">
-            Haz clic en una barra para filtrar runs por cámara
+            Click a bar to filter runs by camera
           </p>
         )}
       </div>
@@ -115,7 +115,7 @@ export function PredictionsAggregated({
       {/* Por sitio */}
       <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
         <h3 className="text-sm font-medium text-slate-300 mb-4">
-          Predicciones ML por sitio
+          ML predictions by site
         </h3>
         <div className="h-64">
           <ResponsiveContainer width="100%" height="100%">
@@ -138,7 +138,7 @@ export function PredictionsAggregated({
                 }}
                 formatter={(value: number, name: string) => [
                   value,
-                  name === "runs" ? "Runs con pred" : "Total pred (avg)",
+                  name === "runs" ? "Runs with pred" : "Total pred (avg)",
                 ]}
               />
               <Bar
@@ -162,7 +162,7 @@ export function PredictionsAggregated({
         </div>
         {onSiteClick && (
           <p className="text-xs text-slate-500 mt-2">
-            Haz clic en una barra para filtrar runs por sitio
+            Click a bar to filter runs by site
           </p>
         )}
       </div>

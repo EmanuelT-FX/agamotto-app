@@ -11,7 +11,7 @@ export function RunsTimelineByCamera({ runs }: Props) {
   if (runs.length === 0) {
     return (
       <div className="h-64 flex items-center justify-center text-[var(--text-muted)] text-sm">
-        Sin runs para mostrar en el timeline
+        No runs to show in the timeline
       </div>
     );
   }
@@ -39,7 +39,7 @@ export function RunsTimelineByCamera({ runs }: Props) {
   if (scatterData.length === 0) {
     return (
       <div className="h-64 flex items-center justify-center text-[var(--text-muted)] text-sm">
-        Sin runs con timestamp y cámara para el timeline
+        No runs with timestamp and camera for the timeline
       </div>
     );
   }
@@ -82,7 +82,7 @@ export function RunsTimelineByCamera({ runs }: Props) {
       formatter: (params: { data?: { runId?: string; camera?: string; created?: string; duration?: number } }) => {
         const d = params.data;
         if (!d) return "";
-        return `<strong>${d.runId ?? "—"}</strong><br/>Cámara: ${d.camera ?? "—"}<br/>Inicio: ${d.created ? new Date(d.created).toLocaleString("es") : "—"}<br/>Duración: ${d.duration ?? "—"}s`;
+        return `<strong>${d.runId ?? "—"}</strong><br/>Camera: ${d.camera ?? "—"}<br/>Start: ${d.created ? new Date(d.created).toLocaleString("en-US") : "—"}<br/>Duration: ${d.duration ?? "—"}s`;
       },
     },
   };

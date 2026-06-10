@@ -17,10 +17,10 @@ function readableHashError(hash: string): string | null {
   const description = params.get("error_description");
   if (!code && !description) return null;
   if (code === "otp_expired") {
-    return "El link de email caducó. Pedí un link nuevo desde 'Olvidé mi contraseña' o registrate de nuevo.";
+    return "The email link expired. Request a new one from 'Forgot my password' or sign up again.";
   }
   if (code === "access_denied") {
-    return "Acceso denegado. Probá pedir un link nuevo.";
+    return "Access denied. Try requesting a new link.";
   }
   return description ? decodeURIComponent(description.replace(/\+/g, " ")) : code;
 }
@@ -80,7 +80,7 @@ export default function LoginPage() {
         });
         if (signInError) {
           setInfo(
-            "Cuenta creada, pero Supabase requiere confirmar email. Desactivá 'Confirm email' en Authentication → Providers → Email para entrar sin esperar correo."
+            "Account created, but Supabase requires email confirmation. Disable 'Confirm email' in Authentication → Providers → Email to sign in without waiting for the email."
           );
           return;
         }
@@ -96,7 +96,7 @@ export default function LoginPage() {
         router.refresh();
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al autenticar");
+      setError(err instanceof Error ? err.message : "Authentication error");
     } finally {
       setLoading(false);
     }
@@ -106,11 +106,11 @@ export default function LoginPage() {
     return (
       <div className="w-full max-w-sm rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-8 text-center">
         <p className="text-[var(--text-muted)] mb-4">
-          Auth no configurado. Añadí NEXT_PUBLIC_SUPABASE_URL y
-          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY en .env.local.
+          Auth not configured. Add NEXT_PUBLIC_SUPABASE_URL and
+          NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY to .env.local.
         </p>
         <Link href="/" className="text-[var(--accent-primary)] hover:underline">
-          Volver al dashboard →
+          Back to dashboard →
         </Link>
       </div>
     );
@@ -131,10 +131,10 @@ export default function LoginPage() {
         </Link>
       </div>
       <h1 className="text-xl font-semibold text-[var(--text-primary)] mb-2 text-center">
-        {isSignUp ? "Crear cuenta" : "Iniciar sesión"}
+        {isSignUp ? "Create account" : "Sign in"}
       </h1>
       <p className="text-sm text-[var(--text-muted)] mb-6 text-center">
-        Monitoreo de tráfico con IA para instituciones educativas
+        AI-powered traffic monitoring for educational institutions
       </p>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
@@ -151,7 +151,7 @@ export default function LoginPage() {
             onChange={(e) => setEmail(e.target.value)}
             required
             className="w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-4 py-2.5 text-[var(--text-primary)] placeholder:text-[var(--text-tertiary)] focus:border-[var(--accent-primary)] focus:outline-none focus:ring-1 focus:ring-[var(--accent-primary)]/30"
-            placeholder="tu@institucion.edu"
+            placeholder="you@institution.edu"
           />
         </div>
         <div>
@@ -160,14 +160,14 @@ export default function LoginPage() {
               htmlFor="password"
               className="block text-sm font-medium text-[var(--text-secondary)]"
             >
-              Contraseña
+              Password
             </label>
             {!isSignUp && (
               <Link
                 href="/forgot-password"
                 className="text-xs text-[var(--accent-primary)] hover:underline"
               >
-                ¿Olvidaste tu contraseña?
+                Forgot your password?
               </Link>
             )}
           </div>
@@ -196,14 +196,14 @@ export default function LoginPage() {
           {loading ? (
             <Loader2 className="h-5 w-5 animate-spin" />
           ) : isSignUp ? (
-            "Crear cuenta"
+            "Create account"
           ) : (
-            "Entrar"
+            "Sign in"
           )}
         </button>
       </form>
       <p className="mt-6 text-center text-sm text-[var(--text-muted)]">
-        {isSignUp ? "¿Ya tienes cuenta?" : "¿No tienes cuenta?"}{" "}
+        {isSignUp ? "Already have an account?" : "Don't have an account?"}{" "}
         <button
           type="button"
           onClick={() => {
@@ -213,7 +213,7 @@ export default function LoginPage() {
           }}
           className="text-[var(--accent-primary)] hover:underline"
         >
-          {isSignUp ? "Iniciar sesión" : "Crear cuenta"}
+          {isSignUp ? "Sign in" : "Create account"}
         </button>
       </p>
     </div>

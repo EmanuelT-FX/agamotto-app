@@ -19,11 +19,11 @@ interface RunSummaryTextProps {
 
 const CLASS_LABELS: Record<string, string> = {
   total: "total",
-  person: "personas",
-  car: "vehículos (car)",
-  motorcycle: "motos",
-  bus: "autobuses",
-  truck: "camiones",
+  person: "people",
+  car: "vehicles (car)",
+  motorcycle: "motorcycles",
+  bus: "buses",
+  truck: "trucks",
 };
 
 export function RunSummaryText({
@@ -32,7 +32,7 @@ export function RunSummaryText({
   hasPredictions,
   alertsCount,
 }: RunSummaryTextProps) {
-  const source = run.site_name || run.camera_name || run.source?.split("/").pop() || "fuente desconocida";
+  const source = run.site_name || run.camera_name || run.source?.split("/").pop() || "unknown source";
   const totalKpi = kpis.find((k) => k.class === "total");
   const dominantClass = kpis
     .filter((k) => k.class && k.class !== "total" && (k.max ?? 0) > 0)
@@ -42,37 +42,37 @@ export function RunSummaryText({
 
   const parts: string[] = [];
   parts.push(
-    `Este run procesó ${run.total_frames ?? "—"} frames en ${formatDuration(run.duration_sec)}, `
+    `This run processed ${run.total_frames ?? "—"} frames in ${formatDuration(run.duration_sec)}, `
   );
   parts.push(
-    `con una congestión media de ${run.avg_total_count?.toFixed(1) ?? "—"} objetos y un pico de ${run.max_total_count ?? "—"}. `
+    `with an average congestion of ${run.avg_total_count?.toFixed(1) ?? "—"} objects and a peak of ${run.max_total_count ?? "—"}. `
   );
   if (dominantClass) {
     const label = CLASS_LABELS[dominantClass.class ?? ""] ?? dominantClass.class;
     parts.push(
-      `La clase dominante fue "${label}" (promedio ${dominantClass.avg?.toFixed(1) ?? "—"}, máx ${dominantClass.max ?? "—"}). `
+      `The dominant class was "${label}" (average ${dominantClass.avg?.toFixed(1) ?? "—"}, max ${dominantClass.max ?? "—"}). `
     );
   }
   if (totalKpi?.p90 != null) {
-    parts.push(`El percentil 90 (P90) fue de ${Math.round(totalKpi.p90)}. `);
+    parts.push(`The 90th percentile (P90) was ${Math.round(totalKpi.p90)}. `);
   }
   if (reliabilityPct != null) {
-    parts.push(`Fiabilidad del sistema: ${reliabilityPct}%. `);
+    parts.push(`System reliability: ${reliabilityPct}%. `);
   }
   if (run.peak_interval_start_sec != null && run.peak_interval_end_sec != null) {
     parts.push(
-      `El intervalo de máxima congestión ocurrió entre ${run.peak_interval_start_sec.toFixed(1)}s y ${run.peak_interval_end_sec.toFixed(1)}s. `
+      `The peak congestion interval occurred between ${run.peak_interval_start_sec.toFixed(1)}s and ${run.peak_interval_end_sec.toFixed(1)}s. `
     );
   }
   if (hasPredictions) {
     parts.push(
-      "Se generaron predicciones ML para este run; revisa el gráfico Real vs Predicho para evaluar la precisión. "
+      "ML predictions were generated for this run; check the Actual vs Predicted chart to assess accuracy. "
     );
   }
   if (alertsCount > 0) {
-    parts.push(`Se detectaron ${alertsCount} alertas durante el procesamiento.`);
+    parts.push(`${alertsCount} alerts were detected during processing.`);
   } else {
-    parts.push("No se registraron alertas.");
+    parts.push("No alerts were recorded.");
   }
 
   const summary = parts.join("").trim();
@@ -81,12 +81,12 @@ export function RunSummaryText({
     <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
       <div className="flex items-center gap-2 mb-3">
         <FileText className="h-4 w-4 text-blue-400" />
-        <h3 className="text-sm font-medium text-slate-300">Resumen ejecutivo</h3>
+        <h3 className="text-sm font-medium text-slate-300">Executive summary</h3>
       </div>
       <p className="text-sm text-slate-300 leading-relaxed">{summary}</p>
       <p className="mt-3 text-xs text-slate-500">
-        Origen: {source}
-        {run.camera_name && ` · Cámara: ${run.camera_name}`}
+        Source: {source}
+        {run.camera_name && ` · Camera: ${run.camera_name}`}
       </p>
     </div>
   );

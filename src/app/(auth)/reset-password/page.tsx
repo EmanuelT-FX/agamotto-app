@@ -34,11 +34,11 @@ export default function ResetPasswordPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (password.length < 6) {
-      setError("La contraseña debe tener al menos 6 caracteres.");
+      setError("Password must be at least 6 characters.");
       return;
     }
     if (password !== confirm) {
-      setError("Las contraseñas no coinciden.");
+      setError("Passwords don't match.");
       return;
     }
     setLoading(true);
@@ -52,7 +52,7 @@ export default function ResetPasswordPage() {
       router.push("/");
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error al actualizar contraseña");
+      setError(err instanceof Error ? err.message : "Error updating password");
     } finally {
       setLoading(false);
     }
@@ -62,16 +62,16 @@ export default function ResetPasswordPage() {
     return (
       <div className="w-full max-w-sm rounded-xl border border-[var(--border-default)] bg-[var(--bg-surface)] p-8 text-center">
         <h1 className="text-xl font-semibold text-[var(--text-primary)] mb-2">
-          Link inválido o expirado
+          Invalid or expired link
         </h1>
         <p className="text-sm text-[var(--text-muted)] mb-6">
-          El link de recuperación expiró o ya fue usado. Pedí uno nuevo.
+          The recovery link expired or was already used. Request a new one.
         </p>
         <Link
           href="/forgot-password"
           className="block w-full text-center py-3 rounded-xl bg-[var(--accent-primary)] text-white font-medium hover:opacity-90 transition"
         >
-          Pedir link nuevo
+          Request new link
         </Link>
       </div>
     );
@@ -92,10 +92,10 @@ export default function ResetPasswordPage() {
           <span className="text-[var(--accent-primary)] font-bold text-xl">A</span>
         </div>
         <h1 className="text-xl font-semibold text-[var(--text-primary)] mb-2">
-          Nueva contraseña
+          New password
         </h1>
         <p className="text-sm text-[var(--text-muted)]">
-          Elegí una contraseña nueva para tu cuenta.
+          Choose a new password for your account.
         </p>
       </div>
       <form onSubmit={handleSubmit} className="space-y-4">
@@ -104,7 +104,7 @@ export default function ResetPasswordPage() {
             htmlFor="password"
             className="block text-sm font-medium text-[var(--text-secondary)] mb-1"
           >
-            Nueva contraseña
+            New password
           </label>
           <input
             id="password"
@@ -123,7 +123,7 @@ export default function ResetPasswordPage() {
             htmlFor="confirm"
             className="block text-sm font-medium text-[var(--text-secondary)] mb-1"
           >
-            Confirmar contraseña
+            Confirm password
           </label>
           <input
             id="confirm"
@@ -142,7 +142,7 @@ export default function ResetPasswordPage() {
           disabled={loading}
           className="w-full flex items-center justify-center gap-2 py-3 rounded-xl bg-[var(--accent-primary)] text-white font-medium hover:opacity-90 disabled:opacity-50 transition"
         >
-          {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Guardar contraseña"}
+          {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Save password"}
         </button>
       </form>
     </div>

@@ -72,7 +72,7 @@ function IncompleteRunsList({
     return (
       <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-5">
         <h3 className="text-sm font-medium text-[var(--text-muted)] mb-3">{title}</h3>
-        <p className="text-sm text-[var(--text-tertiary)]">No hay runs con datos incompletos.</p>
+        <p className="text-sm text-[var(--text-tertiary)]">No runs with incomplete data.</p>
       </div>
     );
 
@@ -86,9 +86,9 @@ function IncompleteRunsList({
           <thead className="sticky top-0 bg-[var(--bg-elevated)]">
             <tr className="text-left text-[var(--text-tertiary)]">
               <th className="px-5 py-2 font-medium">Run</th>
-              <th className="px-5 py-2 font-medium">Sitio</th>
-              <th className="px-5 py-2 font-medium">Cámara</th>
-              <th className="px-5 py-2 font-medium">Fecha</th>
+              <th className="px-5 py-2 font-medium">Site</th>
+              <th className="px-5 py-2 font-medium">Camera</th>
+              <th className="px-5 py-2 font-medium">Date</th>
             </tr>
           </thead>
           <tbody>
@@ -153,18 +153,18 @@ export default function DataQualityPage() {
   return (
     <div className="min-h-screen">
       <Header
-        title="Calidad de datos"
-        subtitle="Completitud de site, cámara, coordenadas y confiabilidad"
-        breadcrumbs={[{ label: "Dashboard", href: "/" }, { label: "Calidad de datos", href: "/data-quality" }]}
+        title="Data quality"
+        subtitle="Completeness of site, camera, coordinates and reliability"
+        breadcrumbs={[{ label: "Dashboard", href: "/" }, { label: "Data quality", href: "/data-quality" }]}
       />
       <main className="p-6 space-y-6">
         {loadingQuality ? (
-          <div className="text-[var(--text-muted)]">Cargando métricas…</div>
+          <div className="text-[var(--text-muted)]">Loading metrics…</div>
         ) : (
           <>
             <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
               <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-5 flex flex-col items-center justify-center">
-                <p className="text-sm text-[var(--text-muted)] mb-1">Puntuación global</p>
+                <p className="text-sm text-[var(--text-muted)] mb-1">Overall score</p>
                 <p
                   className="text-4xl font-bold"
                   style={{
@@ -181,26 +181,26 @@ export default function DataQualityPage() {
                   {compositeScore != null ? compositeScore.toFixed(1) : "—"}%
                 </p>
                 <p className="text-xs text-[var(--text-tertiary)] mt-1">
-                  Promedio: site, cámara, coords
+                  Average: site, camera, coords
                 </p>
               </div>
               <QualityGauge
-                title="Con sitio"
+                title="With site"
                 value={q?.pct_with_site ?? 0}
                 icon={MapPin}
               />
               <QualityGauge
-                title="Con cámara"
+                title="With camera"
                 value={q?.pct_with_camera ?? 0}
                 icon={Video}
               />
               <QualityGauge
-                title="Con coordenadas"
+                title="With coordinates"
                 value={q?.pct_with_coords ?? 0}
                 icon={Crosshair}
               />
               <QualityGauge
-                title="Alta confiabilidad"
+                title="High reliability"
                 value={pctReliability ?? 0}
                 icon={ShieldCheck}
               />
@@ -209,7 +209,7 @@ export default function DataQualityPage() {
             {!loadingDaily && dailyData.length > 0 && (
               <section className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-5">
                 <h2 className="text-sm font-medium text-[var(--text-muted)] mb-4">
-                  Evolución de la calidad (últimos 30 días)
+                  Quality trend (last 30 days)
                 </h2>
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
@@ -224,13 +224,13 @@ export default function DataQualityPage() {
                           borderRadius: "8px",
                         }}
                         formatter={(value: number) => [`${value.toFixed(1)}%`, ""]}
-                        labelFormatter={(label) => `Día: ${label}`}
+                        labelFormatter={(label) => `Day: ${label}`}
                       />
                       <Legend />
                       <Area
                         type="monotone"
                         dataKey="pct_with_site"
-                        name="Con sitio"
+                        name="With site"
                         stroke="var(--accent-primary)"
                         fill="var(--accent-primary-muted)"
                         strokeWidth={2}
@@ -238,7 +238,7 @@ export default function DataQualityPage() {
                       <Area
                         type="monotone"
                         dataKey="pct_with_camera"
-                        name="Con cámara"
+                        name="With camera"
                         stroke="var(--accent-violet)"
                         fill="rgba(139, 92, 246, 0.2)"
                         strokeWidth={2}
@@ -246,7 +246,7 @@ export default function DataQualityPage() {
                       <Area
                         type="monotone"
                         dataKey="pct_with_coords"
-                        name="Con coords"
+                        name="With coords"
                         stroke="var(--accent-cyan)"
                         fill="rgba(6, 182, 212, 0.2)"
                         strokeWidth={2}
@@ -254,7 +254,7 @@ export default function DataQualityPage() {
                       <Area
                         type="monotone"
                         dataKey="pct_high_reliability"
-                        name="Alta confiabilidad"
+                        name="High reliability"
                         stroke="var(--accent-emerald)"
                         fill="var(--accent-emerald-muted)"
                         strokeWidth={2}
@@ -268,24 +268,24 @@ export default function DataQualityPage() {
             <section>
               <h2 className="text-base font-medium text-[var(--text-primary)] mb-4 flex items-center gap-2">
                 <AlertCircle className="h-5 w-5 text-[var(--accent-amber)]" />
-                Datos incompletos
+                Incomplete data
               </h2>
               {loadingIncomplete ? (
-                <div className="text-[var(--text-muted)]">Cargando…</div>
+                <div className="text-[var(--text-muted)]">Loading…</div>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                   <IncompleteRunsList
-                    title="Runs sin sitio"
+                    title="Runs without site"
                     runs={inc.runs_missing_site ?? []}
                     missingType="site"
                   />
                   <IncompleteRunsList
-                    title="Runs sin cámara"
+                    title="Runs without camera"
                     runs={inc.runs_missing_camera ?? []}
                     missingType="camera"
                   />
                   <IncompleteRunsList
-                    title="Runs sin coordenadas"
+                    title="Runs without coordinates"
                     runs={inc.runs_missing_coords ?? []}
                     missingType="coords"
                   />

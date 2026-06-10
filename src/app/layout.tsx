@@ -6,7 +6,7 @@ import { Toaster } from "sonner";
 
 export const metadata: Metadata = {
   title: "Agamotto Dashboard",
-  description: "Monitoreo de tráfico con IA para instituciones educativas",
+  description: "AI-powered traffic monitoring for educational institutions",
 };
 
 export default function RootLayout({
@@ -15,7 +15,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="es" className="dark">
+    <html lang="en" className="dark">
       <body className="antialiased min-h-screen bg-[var(--bg-base)] text-[var(--text-primary)]">
         <Providers>
           <NextTopLoader

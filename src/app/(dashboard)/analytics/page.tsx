@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import {
   getAnalyticsOverview,
@@ -76,7 +77,7 @@ const CLASS_COLORS: Record<string, string> = {
   truck: "#6366f1",
 };
 
-const DOW_LABELS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+const DOW_LABELS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 function formatDuration(sec: number) {
   if (sec < 60) return `${Math.round(sec)}s`;
@@ -85,95 +86,96 @@ function formatDuration(sec: number) {
 }
 
 export default function AnalyticsPage() {
-  const [overview, setOverview] = useState<AnalyticsOverview | null>(null);
-  const [bySite, setBySite] = useState<StatsBySite[]>([]);
-  const [byCamera, setByCamera] = useState<StatsByCamera[]>([]);
-  const [heatmap, setHeatmap] = useState<HeatmapCell[]>([]);
-  const [classTrends, setClassTrends] = useState<ClassTrendPoint[]>([]);
-  const [anomalies, setAnomalies] = useState<Array<{ id?: string; max_total_count?: number }>>([]);
-  const [topZones, setTopZones] = useState<TopZonePoint[]>([]);
-  const [daily, setDaily] = useState<DailySummaryPoint[]>([]);
-  const [runs, setRuns] = useState<Run[]>([]);
-  const [totalRuns, setTotalRuns] = useState(0);
   const [datePreset, setDatePreset] = useState<DatePreset>("30d");
   const [runsFilter, setRunsFilter] = useState<"all" | "high" | "medium" | "low">("all");
-  const [predictionsByCamera, setPredictionsByCamera] = useState<PredictionsByCamera[]>([]);
-  const [predictionsBySite, setPredictionsBySite] = useState<PredictionsBySite[]>([]);
   const [drillDownSiteId, setDrillDownSiteId] = useState<string | null>(null);
   const [drillDownCameraId, setDrillDownCameraId] = useState<string | null>(null);
-  const [kpisByHourSlot, setKpisByHourSlot] = useState<KpisByHourSlot[]>([]);
-  const [congestionVsCamera, setCongestionVsCamera] = useState<Array<{ pct_vs_camera_avg?: number }>>([]);
-  const [dataQuality, setDataQuality] = useState<DataQuality | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
 
   const days = datePreset === "7d" ? 7 : datePreset === "30d" ? 30 : 90;
   const dateTo = format(new Date(), "yyyy-MM-dd");
   const dateFrom = format(subDays(new Date(), days), "yyyy-MM-dd");
 
-  useEffect(() => {
-    Promise.all([
-      getAnalyticsOverview(),
-      getStatsBySite(),
-      getStatsByCamera(),
-      getHeatmapTemporal(),
-      getClassTrends(days * 2),
-      getAnomalyRuns(15),
-      getTopZones(15),
-      getDailySummary(days),
-      getRuns({
-        limit: 100,
-        date_from: dateFrom,
-        date_to: dateTo,
-        site_id: drillDownSiteId ?? undefined,
-        camera_id: drillDownCameraId ?? undefined,
-      }),
-      getPredictionsByCamera(),
-      getPredictionsBySite(),
-      getKpisByHourSlot({
-        site_id: drillDownSiteId ?? undefined,
-        camera_id: drillDownCameraId ?? undefined,
-      }),
-      getCongestionVsCamera(50),
-      getDataQuality(),
-    ])
-      .then(
-        ([
-          o,
-          sites,
-          cameras,
-          hm,
-          ct,
-          anom,
-          zones,
-          d,
-          runsRes,
-          predCam,
-          predSite,
-          kpisSlot,
-          congestion,
-          quality,
-        ]) => {
-          setOverview(o);
-          setBySite(sites);
-          setByCamera(cameras);
-          setHeatmap(hm);
-          setClassTrends(ct);
-          setAnomalies(anom);
-          setTopZones(zones);
-          setDaily(d);
-          setRuns(runsRes.runs);
-          setTotalRuns(runsRes.total);
-          setPredictionsByCamera(predCam);
-          setPredictionsBySite(predSite);
-          setKpisByHourSlot(kpisSlot);
-          setCongestionVsCamera(congestion);
-          setDataQuality(quality);
-        }
-      )
-      .catch((e) => setError(e.message))
-      .finally(() => setLoading(false));
-  }, [dateFrom, dateTo, days, drillDownSiteId, drillDownCameraId]);
+  // React Query: cachea por (rango de fechas + drill-down). Al revisitar la
+  // página con los mismos filtros, carga instantánea sin refetchear.
+  const { data, isLoading: loading, error: queryError } = useQuery({
+    queryKey: ["analytics", dateFrom, dateTo, days, drillDownSiteId, drillDownCameraId],
+    queryFn: async () => {
+      const [
+        overview,
+        bySite,
+        byCamera,
+        heatmap,
+        classTrends,
+        anomalies,
+        topZones,
+        daily,
+        runsRes,
+        predictionsByCamera,
+        predictionsBySite,
+        kpisByHourSlot,
+        congestionVsCamera,
+        dataQuality,
+      ] = await Promise.all([
+        getAnalyticsOverview(),
+        getStatsBySite(),
+        getStatsByCamera(),
+        getHeatmapTemporal(),
+        getClassTrends(days * 2),
+        getAnomalyRuns(15),
+        getTopZones(15),
+        getDailySummary(days),
+        getRuns({
+          limit: 100,
+          date_from: dateFrom,
+          date_to: dateTo,
+          site_id: drillDownSiteId ?? undefined,
+          camera_id: drillDownCameraId ?? undefined,
+        }),
+        getPredictionsByCamera(),
+        getPredictionsBySite(),
+        getKpisByHourSlot({
+          site_id: drillDownSiteId ?? undefined,
+          camera_id: drillDownCameraId ?? undefined,
+        }),
+        getCongestionVsCamera(50),
+        getDataQuality(),
+      ]);
+      return {
+        overview,
+        bySite,
+        byCamera,
+        heatmap,
+        classTrends,
+        anomalies,
+        topZones,
+        daily,
+        runs: runsRes.runs,
+        totalRuns: runsRes.total,
+        predictionsByCamera,
+        predictionsBySite,
+        kpisByHourSlot,
+        congestionVsCamera,
+        dataQuality,
+      };
+    },
+  });
+
+  const overview = data?.overview ?? null;
+  const bySite = data?.bySite ?? [];
+  const byCamera = data?.byCamera ?? [];
+  const heatmap = data?.heatmap ?? [];
+  const classTrends = data?.classTrends ?? [];
+  const anomalies = data?.anomalies ?? [];
+  const topZones = data?.topZones ?? [];
+  const daily = data?.daily ?? [];
+  const runs = data?.runs ?? [];
+  const totalRuns = data?.totalRuns ?? 0;
+  const predictionsByCamera = data?.predictionsByCamera ?? [];
+  const predictionsBySite = data?.predictionsBySite ?? [];
+  const kpisByHourSlot = data?.kpisByHourSlot ?? [];
+  const congestionVsCamera = data?.congestionVsCamera ?? [];
+  const dataQuality = data?.dataQuality ?? null;
+  const error = queryError ? (queryError as Error).message : null;
 
   if (loading) {
     return (
@@ -326,7 +328,7 @@ export default function AnalyticsPage() {
         subtitle={
           drillDownSiteId || drillDownCameraId
             ? `Drill-down: ${drillDownSiteId ? bySite.find((s) => s.site_id === drillDownSiteId)?.site_name : ""} ${drillDownCameraId ? "· " + (byCamera.find((c) => c.camera_id === drillDownCameraId)?.camera_name ?? "") : ""}`
-            : "Inteligencia operativa · Tendencias, anomalías y patrones"
+            : "Operational intelligence · Trends, anomalies and patterns"
         }
         breadcrumbs={breadcrumbs.length > 0 ? breadcrumbs : undefined}
       />
@@ -348,7 +350,7 @@ export default function AnalyticsPage() {
                 }}
                 className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-amber-500/50 bg-amber-500/10 text-amber-400 text-xs font-medium hover:bg-amber-500/20 transition"
               >
-                Limpiar filtro · {drillDownSiteId ? bySite.find((s) => s.site_id === drillDownSiteId)?.site_name : byCamera.find((c) => c.camera_id === drillDownCameraId)?.camera_name}
+                Clear filter · {drillDownSiteId ? bySite.find((s) => s.site_id === drillDownSiteId)?.site_name : byCamera.find((c) => c.camera_id === drillDownCameraId)?.camera_name}
               </button>
             )}
           </div>
@@ -358,7 +360,7 @@ export default function AnalyticsPage() {
         {anomalies.length > 0 && (
           <AlertBanner
             count={anomalies.length}
-            label="runs anómalos (p90+)"
+            label="anomalous runs (p90+)"
             runIds={anomalies.map((a) => String(a.id)).filter(Boolean)}
             variant="warning"
           />
@@ -380,24 +382,24 @@ export default function AnalyticsPage() {
             value={overview?.total_runs ?? 0}
             icon={Video}
             variant="blue"
-            trend={trends.runs != null ? { value: trends.runs, label: "vs período anterior" } : undefined}
+            trend={trends.runs != null ? { value: trends.runs, label: "vs previous period" } : undefined}
           />
           <KPICard
-            title="Congestión media"
+            title="Average congestion"
             value={(overview?.avg_congestion ?? 0).toFixed(1)}
             icon={Activity}
             variant="emerald"
-            trend={trends.avg != null ? { value: trends.avg, label: "vs período anterior" } : undefined}
+            trend={trends.avg != null ? { value: trends.avg, label: "vs previous period" } : undefined}
           />
           <KPICard
-            title="Pico máx."
+            title="Peak max."
             value={overview?.peak_congestion ?? 0}
             icon={TrendingUp}
             variant="amber"
-            trend={trends.max != null ? { value: trends.max, label: "vs período anterior" } : undefined}
+            trend={trends.max != null ? { value: trends.max, label: "vs previous period" } : undefined}
           />
           <KPICard
-            title="Duración total"
+            title="Total duration"
             value={formatDuration(overview?.total_duration_sec ?? 0)}
             icon={Clock}
             variant="violet"
@@ -409,7 +411,7 @@ export default function AnalyticsPage() {
             variant="cyan"
           />
           <KPICard
-            title="Cámaras"
+            title="Cameras"
             value={overview?.cameras_count ?? 0}
             icon={Layers}
             variant="rose"
@@ -419,23 +421,23 @@ export default function AnalyticsPage() {
         {/* Row: Progress + Donut + Fleet */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <ProgressWidget
-            title="Progreso diario (runs)"
+            title="Daily progress (runs)"
             current={todayRuns}
             goal={goalRuns}
             unit=" runs"
-            subtitle={`Meta: ${goalRuns} runs/día (120% del promedio)`}
+            subtitle={`Goal: ${goalRuns} runs/day (120% of average)`}
           />
           <DistributionDonut
             data={classDistribution}
-            title="Desglose por clase"
+            title="Breakdown by class"
             total={`${classDistribution.reduce((a, d) => a + d.value, 0).toFixed(0)} total`}
-            emptyMessage="Sin datos por clase"
+            emptyMessage="No data by class"
           />
           <FleetDistribution
-            title="Distribución por sitio"
-            items={fleetItems.map((f) => ({ ...f, label: f.label || "Sin sitio" }))}
+            title="Distribution by site"
+            items={fleetItems.map((f) => ({ ...f, label: f.label || "No site" }))}
             maxItems={6}
-            emptyMessage="Sin datos de sitios"
+            emptyMessage="No site data"
           />
         </div>
 
@@ -443,7 +445,7 @@ export default function AnalyticsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
             <h3 className="text-sm font-medium text-slate-300 mb-4">
-              Actividad diaria (últimos 30 días)
+              Daily activity (last 30 days)
             </h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -476,7 +478,7 @@ export default function AnalyticsPage() {
                     dataKey="avg"
                     stroke="#10b981"
                     fillOpacity={0}
-                    name="Avg congestión"
+                    name="Avg congestion"
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -485,9 +487,9 @@ export default function AnalyticsPage() {
 
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
             <h3 className="text-sm font-medium text-slate-300 mb-4">
-              Congestión por sitio
+              Congestion by site
               {drillDownSiteId && (
-                <span className="ml-2 text-xs text-amber-400">· Clic para drill-down</span>
+                <span className="ml-2 text-xs text-amber-400">· Click for drill-down</span>
               )}
             </h3>
             <div className="h-64">
@@ -516,7 +518,7 @@ export default function AnalyticsPage() {
                   />
                   <Bar
                     dataKey="max_total_count"
-                    name="Máx"
+                    name="Max"
                     fill="#3b82f6"
                     radius={[0, 4, 4, 0]}
                     cursor="pointer"
@@ -529,7 +531,7 @@ export default function AnalyticsPage() {
                   />
                   <Bar
                     dataKey="avg_total_count"
-                    name="Prom"
+                    name="Avg"
                     fill="#10b981"
                     radius={[0, 4, 4, 0]}
                     cursor="pointer"
@@ -550,7 +552,7 @@ export default function AnalyticsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
             <h3 className="text-sm font-medium text-slate-300 mb-4">
-              Patrón temporal: Hora × Día de la semana
+              Temporal pattern: Hour × Day of week
             </h3>
             <div className="h-64">
               {heatmap.length > 0 ? (
@@ -581,7 +583,7 @@ export default function AnalyticsPage() {
                 />
               ) : (
                 <div className="h-full flex items-center justify-center text-slate-500 text-sm">
-                  Sin datos para heatmap
+                  No data for heatmap
                 </div>
               )}
             </div>
@@ -589,8 +591,8 @@ export default function AnalyticsPage() {
 
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
             <h3 className="text-sm font-medium text-slate-300 mb-4">
-              Congestión por cámara
-              <span className="ml-2 text-xs text-slate-500">· Clic para filtrar</span>
+              Congestion by camera
+              <span className="ml-2 text-xs text-slate-500">· Click to filter</span>
             </h3>
             <div className="h-64">
               <ResponsiveContainer width="100%" height="100%">
@@ -612,7 +614,7 @@ export default function AnalyticsPage() {
                   />
                   <Bar
                     dataKey="max_total_count"
-                    name="Máx"
+                    name="Max"
                     fill="#8b5cf6"
                     radius={[4, 4, 0, 0]}
                     cursor="pointer"
@@ -633,7 +635,7 @@ export default function AnalyticsPage() {
         <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
           <h3 className="text-sm font-medium text-slate-300 mb-4 flex items-center gap-2">
             <Clock className="h-4 w-4 text-blue-400" />
-            KPIs por franja horaria
+            KPIs by time slot
           </h3>
           <KPIsByHourSlotChart
             data={kpisByHourSlot}
@@ -646,7 +648,7 @@ export default function AnalyticsPage() {
         <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
           <h3 className="text-sm font-medium text-slate-300 mb-4 flex items-center gap-2">
             <Activity className="h-4 w-4 text-violet-400" />
-            Timeline de runs por cámara
+            Run timeline by camera
           </h3>
           <RunsTimelineByCamera runs={runs} />
         </div>
@@ -669,7 +671,7 @@ export default function AnalyticsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
             <h3 className="text-sm font-medium text-slate-300 mb-4">
-              Desglose por clase (personas, vehículos)
+              Breakdown by class (people, vehicles)
             </h3>
             <div className="h-64">
               {classTrendsByDay.length > 0 ? (
@@ -702,7 +704,7 @@ export default function AnalyticsPage() {
                 </ResponsiveContainer>
               ) : (
                 <div className="h-full flex items-center justify-center text-slate-500 text-sm">
-                  Sin datos por clase
+                  No data by class
                 </div>
               )}
             </div>
@@ -711,7 +713,7 @@ export default function AnalyticsPage() {
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
             <h3 className="text-sm font-medium text-slate-300 mb-4 flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-amber-400" />
-              Runs anómalos (p90+)
+              Anomalous runs (p90+)
             </h3>
             <div className="max-h-64 overflow-y-auto space-y-2">
               {anomalies.length > 0 ? (
@@ -730,7 +732,7 @@ export default function AnalyticsPage() {
                   </Link>
                 ))
               ) : (
-                <p className="text-slate-500 text-sm">Sin anomalías detectadas</p>
+                <p className="text-slate-500 text-sm">No anomalies detected</p>
               )}
             </div>
           </div>
@@ -749,7 +751,7 @@ export default function AnalyticsPage() {
         {topZones.length > 0 && (
           <div className="rounded-xl border border-slate-800 bg-slate-900/50 p-5">
             <h3 className="text-sm font-medium text-slate-300 mb-4">
-              Zonas con mayor actividad
+              Most active zones
             </h3>
             <div className="flex flex-wrap gap-2">
               {topZones.slice(0, 12).map((z, i) => (

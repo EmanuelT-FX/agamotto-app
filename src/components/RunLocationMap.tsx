@@ -113,7 +113,7 @@ export function RunLocationMap({
         )}
         {!hasRealCoords && (
           <p className="text-xs text-amber-500/90">
-            Ubicación demo (procesa con --camera-lat / --camera-lng)
+            Demo location (process with --camera-lat / --camera-lng)
           </p>
         )}
         <Link

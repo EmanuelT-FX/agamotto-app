@@ -56,21 +56,21 @@ export function MapView3D({ data, mapboxToken }: { data: MapDataResponse; mapbox
     return (
       <div className="h-full w-full rounded-xl border border-slate-800 bg-slate-900/50 flex flex-col items-center justify-center gap-4 p-8">
         <p className="text-slate-400 text-center">
-          Vista 3D requiere un token de Mapbox.
+          3D view requires a Mapbox token.
         </p>
         <p className="text-sm text-slate-500 max-w-md text-center">
-          Añade a <code className="bg-slate-800 px-1 rounded">.env.local</code> en{" "}
+          Add to <code className="bg-slate-800 px-1 rounded">.env.local</code> in{" "}
           <code className="bg-slate-800 px-1 rounded">agamotto-app</code>:
         </p>
         <code className="text-xs bg-slate-800 px-3 py-2 rounded text-amber-300 block text-center">
           NEXT_PUBLIC_MAPBOX_TOKEN=pk.eyJ1...
         </code>
         <p className="text-xs text-slate-600 max-w-md text-center">
-          Luego borra la carpeta <code className="bg-slate-800 px-1 rounded">.next</code>, reinicia
-          el servidor (npm run dev) y recarga la página.
+          Then delete the <code className="bg-slate-800 px-1 rounded">.next</code> folder, restart
+          the server (npm run dev) and reload the page.
         </p>
         <p className="text-xs text-slate-600 max-w-md text-center">
-          Si usas restricciones de URL en Mapbox, incluye <code className="bg-slate-800 px-1 rounded">http://localhost:3000</code>.
+          If you use URL restrictions in Mapbox, include <code className="bg-slate-800 px-1 rounded">http://localhost:3000</code>.
         </p>
       </div>
     );

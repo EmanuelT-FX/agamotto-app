@@ -18,8 +18,8 @@ import { AuthButton } from "./AuthButton";
 const navItems = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
   { href: "/runs", label: "Runs", icon: Video },
-  { href: "/upload", label: "Subir video", icon: Upload },
-  { href: "/map", label: "Mapa", icon: Map },
+  { href: "/upload", label: "Upload", icon: Upload },
+  { href: "/map", label: "Map", icon: Map },
 ];
 
 export function Sidebar() {
@@ -63,7 +63,7 @@ export function Sidebar() {
           }`}
         >
           <Gauge className="h-5 w-5 shrink-0" />
-          <span className="text-[10px] leading-tight text-center">Calidad</span>
+          <span className="text-[10px] leading-tight text-center">Quality</span>
         </Link>
         <Link
           href="/network"
@@ -74,7 +74,7 @@ export function Sidebar() {
           }`}
         >
           <Network className="h-5 w-5 shrink-0" />
-          <span className="text-[10px] leading-tight text-center">Red</span>
+          <span className="text-[10px] leading-tight text-center">Network</span>
         </Link>
         <Link
           href="/analytics"
@@ -96,7 +96,7 @@ export function Sidebar() {
           }`}
         >
           <AlertTriangle className="h-5 w-5 shrink-0" />
-          <span className="text-[10px] leading-tight text-center">Alertas</span>
+          <span className="text-[10px] leading-tight text-center">Alerts</span>
         </Link>
         <Link
           href="/settings"

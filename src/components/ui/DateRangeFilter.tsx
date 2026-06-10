@@ -13,9 +13,9 @@ interface DateRangeFilterProps {
 }
 
 const PRESETS: { id: DatePreset; label: string; days: number }[] = [
-  { id: "7d", label: "7 días", days: 7 },
-  { id: "30d", label: "30 días", days: 30 },
-  { id: "90d", label: "90 días", days: 90 },
+  { id: "7d", label: "7 days", days: 7 },
+  { id: "30d", label: "30 days", days: 30 },
+  { id: "90d", label: "90 days", days: 90 },
 ];
 
 export function DateRangeFilter({
@@ -57,7 +57,7 @@ export function DateRangeFilter({
           className="flex items-center gap-2 px-3 py-1.5 rounded-lg border border-[var(--border-default)] text-[var(--text-muted)] hover:text-[var(--text-primary)] hover:border-[var(--border-muted)] text-xs font-medium transition"
         >
           <Download className="h-3.5 w-3.5" />
-          Exportar
+          Export
         </button>
       )}
     </div>

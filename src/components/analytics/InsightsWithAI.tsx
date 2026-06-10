@@ -49,7 +49,7 @@ export function InsightsWithAI({
       setAiInsights(res.insights);
       setAiSource(res.source);
     } catch (e) {
-      setAiError(e instanceof Error ? e.message : "Error al generar");
+      setAiError(e instanceof Error ? e.message : "Error generating");
       setAiSource(null);
     } finally {
       setAiLoading(false);
@@ -60,12 +60,12 @@ export function InsightsWithAI({
     const items: string[] = [];
     if (overview && overview.total_runs > 0) {
       if (overview.avg_congestion > 10)
-        items.push(`Congestión media ${overview.avg_congestion.toFixed(1)} supera umbral típico.`);
-      if (anomalies.length > 0) items.push(`${anomalies.length} runs anómalos (p90+).`);
+        items.push(`Average congestion ${overview.avg_congestion.toFixed(1)} exceeds typical threshold.`);
+      if (anomalies.length > 0) items.push(`${anomalies.length} anomalous runs (p90+).`);
       const above = congestion.filter((c) => (c.pct_vs_camera_avg ?? 0) > 20);
-      if (above.length > 0) items.push(`${above.length} runs >20% vs promedio cámara.`);
+      if (above.length > 0) items.push(`${above.length} runs >20% vs camera average.`);
     }
-    if (items.length === 0) items.push("Todo dentro de parámetros normales.");
+    if (items.length === 0) items.push("Everything within normal parameters.");
     return items;
   })();
 
@@ -78,13 +78,13 @@ export function InsightsWithAI({
           <AlertTriangle className="h-4 w-4 text-amber-400" />
           Insights
           {aiSource === "openai" && (
-            <span className="text-xs px-2 py-0.5 rounded bg-violet-500/20 text-violet-400">IA (OpenAI)</span>
+            <span className="text-xs px-2 py-0.5 rounded bg-violet-500/20 text-violet-400">AI (OpenAI)</span>
           )}
           {aiSource === "ollama" && (
-            <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">IA (Ollama)</span>
+            <span className="text-xs px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400">AI (Ollama)</span>
           )}
           {(aiSource === "heuristic" || !aiSource) && (
-            <span className="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-400">Heurísticos</span>
+            <span className="text-xs px-2 py-0.5 rounded bg-slate-700 text-slate-400">Heuristic</span>
           )}
         </h3>
         <button
@@ -93,7 +93,7 @@ export function InsightsWithAI({
           className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-violet-500/20 text-violet-400 hover:opacity-90 disabled:opacity-50 text-xs font-medium transition"
         >
           {aiLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-          {aiLoading ? "Generando…" : "Generar con IA"}
+          {aiLoading ? "Generating…" : "Generate with AI"}
         </button>
       </div>
       {aiError && (

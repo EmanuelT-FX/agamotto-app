@@ -19,7 +19,7 @@ import { SkeletonRunRow } from "@/components/Skeleton";
 
 function formatDate(iso?: string) {
   if (!iso) return "—";
-  return new Date(iso).toLocaleString("es", { dateStyle: "short", timeStyle: "short" });
+  return new Date(iso).toLocaleString("en-US", { dateStyle: "short", timeStyle: "short" });
 }
 
 function formatDuration(sec?: number) {
@@ -42,20 +42,20 @@ const columns = [
   }),
   columnHelper.accessor(
     (r) => r.site_name || r.camera_name || r.source?.split("/").pop() || "—",
-    { id: "origin", header: "Origen" }
+    { id: "origin", header: "Origin" }
   ),
   columnHelper.accessor("avg_total_count", {
-    header: "Prom",
+    header: "Avg",
     cell: (c) => (c.getValue() != null ? (c.getValue() as number).toFixed(1) : "—"),
   }),
   columnHelper.accessor("max_total_count", {
-    header: "Máx",
+    header: "Max",
     cell: (c) => (
       <span className="font-medium text-[var(--accent-amber)]">{c.getValue() ?? "—"}</span>
     ),
   }),
   columnHelper.accessor("created_at", {
-    header: "Fecha",
+    header: "Date",
     cell: (c) => formatDate(c.getValue() as string),
   }),
   columnHelper.display({
@@ -96,7 +96,7 @@ export default function RunsListPage() {
     <>
       <Header
         title="Runs"
-        subtitle={isLoading ? "Cargando..." : `${total} grabaciones`}
+        subtitle={isLoading ? "Loading..." : `${total} recordings`}
         breadcrumbs={[{ label: "Runs", href: "/runs" }]}
       />
       <div className="p-6 space-y-4">
@@ -108,7 +108,7 @@ export default function RunsListPage() {
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[var(--accent-primary-muted)] text-[var(--accent-primary)] hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition text-sm"
           >
             <GitCompare className="h-4 w-4" />
-            Comparar runs (PDF)
+            Compare runs (PDF)
           </button>
         </div>
         <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] overflow-hidden">
@@ -119,7 +119,7 @@ export default function RunsListPage() {
               ))}
             </>
           ) : runs.length === 0 ? (
-            <div className="py-16 text-center text-[var(--text-muted)]">No hay runs.</div>
+            <div className="py-16 text-center text-[var(--text-muted)]">No runs.</div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-sm">

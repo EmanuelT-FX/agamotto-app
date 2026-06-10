@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { format } from "date-fns";
-import { es } from "date-fns/locale";
 import { ChevronRight, Truck, MapPin } from "lucide-react";
 import type { Run } from "@/lib/api";
 
@@ -17,10 +16,10 @@ interface RunsTableProps {
 }
 
 const STATUS_TABS: { id: StatusFilter; label: string }[] = [
-  { id: "all", label: "Todos" },
-  { id: "high", label: "Alta congestión" },
-  { id: "medium", label: "Media" },
-  { id: "low", label: "Baja" },
+  { id: "all", label: "All" },
+  { id: "high", label: "High congestion" },
+  { id: "medium", label: "Medium" },
+  { id: "low", label: "Low" },
 ];
 
 function getCongestionLevel(max?: number | null): "high" | "medium" | "low" {
@@ -50,7 +49,7 @@ export function RunsTable({
       <div className="p-4 border-b border-slate-800 flex items-center justify-between flex-wrap gap-3">
         <h3 className="text-sm font-medium text-slate-300 flex items-center gap-2">
           <Truck className="h-4 w-4" />
-          Runs recientes
+          Recent runs
         </h3>
         <div className="flex rounded-lg border border-slate-700 overflow-hidden">
           {STATUS_TABS.map((t) => (
@@ -73,10 +72,10 @@ export function RunsTable({
           <thead>
             <tr className="border-b border-slate-800">
               <th className="text-left py-3 px-4 text-slate-500 font-medium">Run</th>
-              <th className="text-left py-3 px-4 text-slate-500 font-medium">Origen</th>
-              <th className="text-right py-3 px-4 text-slate-500 font-medium">Prom</th>
-              <th className="text-right py-3 px-4 text-slate-500 font-medium">Máx</th>
-              <th className="text-left py-3 px-4 text-slate-500 font-medium">Fecha</th>
+              <th className="text-left py-3 px-4 text-slate-500 font-medium">Origin</th>
+              <th className="text-right py-3 px-4 text-slate-500 font-medium">Avg</th>
+              <th className="text-right py-3 px-4 text-slate-500 font-medium">Max</th>
+              <th className="text-left py-3 px-4 text-slate-500 font-medium">Date</th>
               <th className="w-8" />
             </tr>
           </thead>
@@ -110,7 +109,7 @@ export function RunsTable({
                   </td>
                   <td className="py-3 px-4 text-slate-500">
                     {r.created_at
-                      ? format(new Date(r.created_at), "d MMM, HH:mm", { locale: es })
+                      ? format(new Date(r.created_at), "d MMM, HH:mm")
                       : "—"}
                   </td>
                   <td className="py-3 px-2">
@@ -129,7 +128,7 @@ export function RunsTable({
       </div>
       {filtered.length === 0 && (
         <div className="py-12 text-center text-slate-500 text-sm">
-          No hay runs que coincidan con el filtro
+          No runs match the filter
         </div>
       )}
       {total > maxRows && statusFilter === "all" && (
@@ -138,7 +137,7 @@ export function RunsTable({
             href="/runs"
             className="text-sm text-blue-400 hover:text-blue-300"
           >
-            Ver todos los {total} runs →
+            View all {total} runs →
           </Link>
         </div>
       )}

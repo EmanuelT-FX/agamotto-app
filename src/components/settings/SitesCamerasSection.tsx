@@ -53,7 +53,7 @@ function SiteForm({
     <form onSubmit={handleSubmit} className="space-y-3">
       <input
         type="text"
-        placeholder="Nombre del sitio"
+        placeholder="Site name"
         value={name}
         onChange={(e) => setName(e.target.value)}
         className="w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
@@ -63,7 +63,7 @@ function SiteForm({
         <input
           type="number"
           step="any"
-          placeholder="Latitud"
+          placeholder="Latitude"
           value={lat}
           onChange={(e) => setLat(e.target.value)}
           className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-sm focus:border-[var(--accent-primary)] focus:outline-none"
@@ -72,7 +72,7 @@ function SiteForm({
         <input
           type="number"
           step="any"
-          placeholder="Longitud"
+          placeholder="Longitude"
           value={lng}
           onChange={(e) => setLng(e.target.value)}
           className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-sm focus:border-[var(--accent-primary)] focus:outline-none"
@@ -81,7 +81,7 @@ function SiteForm({
       </div>
       <input
         type="text"
-        placeholder="Dirección (opcional)"
+        placeholder="Address (optional)"
         value={address}
         onChange={(e) => setAddress(e.target.value)}
         className="w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
@@ -95,10 +95,10 @@ function SiteForm({
       />
       <div className="flex gap-2">
         <button type="submit" className="px-3 py-1.5 rounded-lg bg-[var(--accent-primary)] text-white text-sm font-medium">
-          Guardar
+          Save
         </button>
         <button type="button" onClick={onCancel} className="px-3 py-1.5 rounded-lg border border-[var(--border-default)] text-sm">
-          Cancelar
+          Cancel
         </button>
       </div>
     </form>
@@ -140,14 +140,14 @@ function CameraForm({
         className="w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
         required
       >
-        <option value="">Seleccionar sitio</option>
+        <option value="">Select site</option>
         {sites.map((s) => (
           <option key={s.id} value={s.id}>{s.name}</option>
         ))}
       </select>
       <input
         type="text"
-        placeholder="Nombre de la cámara"
+        placeholder="Camera name"
         value={name}
         onChange={(e) => setName(e.target.value)}
         className="w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-sm text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
@@ -157,7 +157,7 @@ function CameraForm({
         <input
           type="number"
           step="any"
-          placeholder="Latitud"
+          placeholder="Latitude"
           value={lat}
           onChange={(e) => setLat(e.target.value)}
           className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-sm focus:border-[var(--accent-primary)] focus:outline-none"
@@ -166,7 +166,7 @@ function CameraForm({
         <input
           type="number"
           step="any"
-          placeholder="Longitud"
+          placeholder="Longitude"
           value={lng}
           onChange={(e) => setLng(e.target.value)}
           className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-sm focus:border-[var(--accent-primary)] focus:outline-none"
@@ -175,17 +175,17 @@ function CameraForm({
       </div>
       <input
         type="text"
-        placeholder="Orientación (opcional)"
+        placeholder="Orientation (optional)"
         value={orientation}
         onChange={(e) => setOrientation(e.target.value)}
         className="w-full rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-3 py-2 text-sm focus:border-[var(--accent-primary)] focus:outline-none"
       />
       <div className="flex gap-2">
         <button type="submit" className="px-3 py-1.5 rounded-lg bg-[var(--accent-primary)] text-white text-sm font-medium">
-          Guardar
+          Save
         </button>
         <button type="button" onClick={onCancel} className="px-3 py-1.5 rounded-lg border border-[var(--border-default)] text-sm">
-          Cancelar
+          Cancel
         </button>
       </div>
     </form>
@@ -232,7 +232,7 @@ export function SitesCamerasSection() {
   };
 
   const handleDeleteSite = async (siteId: string) => {
-    if (!confirm("¿Eliminar este sitio? Primero debes eliminar sus cámaras.")) return;
+    if (!confirm("Delete this site? You must delete its cameras first.")) return;
     await deleteSite(siteId);
     invalidate();
   };
@@ -251,7 +251,7 @@ export function SitesCamerasSection() {
   };
 
   const handleDeleteCamera = async (cameraId: string) => {
-    if (!confirm("¿Eliminar esta cámara?")) return;
+    if (!confirm("Delete this camera?")) return;
     await deleteCamera(cameraId);
     invalidate();
   };
@@ -260,16 +260,16 @@ export function SitesCamerasSection() {
     <section className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-6">
       <h2 className="text-base font-semibold text-[var(--text-primary)] flex items-center gap-2 mb-4">
         <MapPin className="h-5 w-5 text-[var(--accent-primary)]" />
-        Sitios y cámaras
+        Sites and cameras
       </h2>
       <p className="text-sm text-[var(--text-secondary)] mb-4">
-        Gestiona los lugares (campus, edificios) y las cámaras asociadas. Se usan en el mapa y al subir videos.
+        Manage locations (campus, buildings) and their cameras. They're used on the map and when uploading videos.
       </p>
 
       {siteForm && (
         <div className="mb-4 p-4 rounded-lg border border-[var(--accent-primary)]/40 bg-[var(--accent-primary-muted)]/20">
           <h3 className="text-sm font-medium mb-2">
-            {siteForm.mode === "create" ? "Nuevo sitio" : "Editar sitio"}
+            {siteForm.mode === "create" ? "New site" : "Edit site"}
           </h3>
           <SiteForm
             site={siteForm.site}
@@ -282,7 +282,7 @@ export function SitesCamerasSection() {
       {cameraForm && (
         <div className="mb-4 p-4 rounded-lg border border-[var(--accent-primary)]/40 bg-[var(--accent-primary-muted)]/20">
           <h3 className="text-sm font-medium mb-2">
-            {cameraForm.mode === "create" ? "Nueva cámara" : "Editar cámara"}
+            {cameraForm.mode === "create" ? "New camera" : "Edit camera"}
           </h3>
           <CameraForm
             camera={cameraForm.camera}
@@ -299,13 +299,13 @@ export function SitesCamerasSection() {
         className="flex items-center gap-2 px-3 py-2 mb-4 rounded-lg bg-[var(--accent-primary-muted)] text-[var(--accent-primary)] font-medium text-sm hover:opacity-90"
       >
         <Plus className="h-4 w-4" />
-        Nuevo sitio
+        New site
       </button>
 
       {isLoading ? (
         <div className="flex items-center gap-2 text-[var(--text-muted)]">
           <Loader2 className="h-4 w-4 animate-spin" />
-          Cargando…
+          Loading…
         </div>
       ) : (
         <div className="space-y-2">
@@ -324,7 +324,7 @@ export function SitesCamerasSection() {
             />
           ))}
           {sites.length === 0 && !isLoading && (
-            <p className="text-sm text-[var(--text-muted)]">No hay sitios. Crea uno para comenzar.</p>
+            <p className="text-sm text-[var(--text-muted)]">No sites. Create one to get started.</p>
           )}
         </div>
       )}
@@ -369,7 +369,7 @@ function SiteRow({
         <MapPin className="h-4 w-4 text-[var(--accent-primary)]" />
         <span className="font-medium text-[var(--text-primary)]">{site.name}</span>
         <span className="text-xs text-[var(--text-muted)]">({site.lat}, {site.lng})</span>
-        <span className="ml-auto text-xs text-[var(--text-muted)]">{cameras.length} cámara(s)</span>
+        <span className="ml-auto text-xs text-[var(--text-muted)]">{cameras.length} camera(s)</span>
       </div>
       {expanded && (
         <div className="border-t border-[var(--border-default)] p-3 bg-[var(--bg-muted)]/30">
@@ -379,7 +379,7 @@ function SiteRow({
               className="flex items-center gap-1.5 px-2 py-1 rounded text-xs border border-[var(--border-default)] hover:bg-[var(--bg-hover)]"
             >
               <Pencil className="h-3 w-3" />
-              Editar sitio
+              Edit site
             </button>
             <button
               onClick={async (e) => {
@@ -392,18 +392,18 @@ function SiteRow({
               className="flex items-center gap-1.5 px-2 py-1 rounded text-xs border border-[var(--accent-rose)]/50 text-[var(--accent-rose)] hover:bg-[var(--accent-rose-muted)] disabled:opacity-50"
             >
               {deleting ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />}
-              Eliminar
+              Delete
             </button>
             <button
               onClick={(e) => { e.stopPropagation(); onAddCamera(); }}
               className="flex items-center gap-1.5 px-2 py-1 rounded text-xs bg-[var(--accent-primary-muted)] text-[var(--accent-primary)] hover:opacity-90"
             >
               <Plus className="h-3 w-3" />
-              Nueva cámara
+              New camera
             </button>
           </div>
           {cameras.length === 0 ? (
-            <p className="text-xs text-[var(--text-muted)]">Sin cámaras en este sitio</p>
+            <p className="text-xs text-[var(--text-muted)]">No cameras at this site</p>
           ) : (
             <ul className="space-y-2">
               {cameras.map((cam) => (
@@ -422,7 +422,7 @@ function SiteRow({
                   </button>
                   <button
                     onClick={async () => {
-                      if (confirm("¿Eliminar esta cámara?")) await onDeleteCamera(cam.id);
+                      if (confirm("Delete this camera?")) await onDeleteCamera(cam.id);
                     }}
                     className="p-1 rounded hover:bg-[var(--accent-rose-muted)] text-[var(--accent-rose)]"
                   >

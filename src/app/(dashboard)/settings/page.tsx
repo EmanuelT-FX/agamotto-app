@@ -32,7 +32,7 @@ export default function SettingsPage() {
     } catch (e) {
       setTestResult({
         ok: false,
-        message: e instanceof Error ? e.message : "Error desconocido",
+        message: e instanceof Error ? e.message : "Unknown error",
       });
     } finally {
       setTestLoading(false);
@@ -44,34 +44,34 @@ export default function SettingsPage() {
   return (
     <>
       <Header
-        title="Configuración"
-        subtitle="Notificaciones y preferencias"
-        breadcrumbs={[{ label: "Configuración" }]}
+        title="Settings"
+        subtitle="Notifications and preferences"
+        breadcrumbs={[{ label: "Settings" }]}
       />
       <div className="p-6 space-y-8 max-w-3xl">
         <section className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-6">
           <h2 className="text-base font-semibold text-[var(--text-primary)] flex items-center gap-2 mb-4">
             <Mail className="h-5 w-5 text-[var(--accent-primary)]" />
-            Notificaciones por email
+            Email notifications
           </h2>
           <p className="text-sm text-[var(--text-secondary)] mb-4">
-            Cuando un video se procesa y genera alertas (congestión, colas, etc.),
-            se envía un correo al operador configurado. Usa Resend (100 emails/día gratis).
+            When a video is processed and generates alerts (congestion, queues, etc.),
+            an email is sent to the configured operator. Uses Resend (100 emails/day free).
           </p>
 
           {isLoading ? (
             <div className="flex items-center gap-2 text-[var(--text-muted)]">
               <Loader2 className="h-4 w-4 animate-spin" />
-              <span>Verificando configuración…</span>
+              <span>Checking configuration…</span>
             </div>
           ) : configured ? (
             <div className="space-y-4">
               <div className="flex items-center gap-2 text-[var(--accent-emerald)]">
                 <CheckCircle2 className="h-5 w-5" />
-                <span className="font-medium">Configurado</span>
+                <span className="font-medium">Configured</span>
               </div>
               <p className="text-xs text-[var(--text-muted)]">
-                RESEND_API_KEY y ALERT_NOTIFICATION_EMAIL están definidos en el backend.
+                RESEND_API_KEY and ALERT_NOTIFICATION_EMAIL are defined in the backend.
               </p>
               <button
                 onClick={handleTestNotification}
@@ -83,7 +83,7 @@ export default function SettingsPage() {
                 ) : (
                   <Mail className="h-4 w-4" />
                 )}
-                {testLoading ? "Enviando…" : "Enviar correo de prueba"}
+                {testLoading ? "Sending…" : "Send test email"}
               </button>
               {testResult && (
                 <div
@@ -106,21 +106,21 @@ export default function SettingsPage() {
             <div className="space-y-4">
               <div className="flex items-center gap-2 text-[var(--text-muted)]">
                 <XCircle className="h-5 w-5" />
-                <span className="font-medium">No configurado</span>
+                <span className="font-medium">Not configured</span>
               </div>
               <p className="text-sm text-[var(--text-secondary)]">
-                Para activar las notificaciones, añade estas variables en el archivo{" "}
+                To enable notifications, add these variables to the{" "}
                 <code className="bg-[var(--bg-muted)] px-1.5 py-0.5 rounded text-xs">
                   agamotto-api/.env
                 </code>
-                :
+                {" "}file:
               </p>
               <pre className="p-4 rounded-lg bg-[var(--bg-muted)] text-xs text-[var(--text-secondary)] overflow-x-auto">
-{`RESEND_API_KEY=re_xxxxx    # API key de resend.com
-ALERT_NOTIFICATION_EMAIL=tu@institucion.edu`}
+{`RESEND_API_KEY=re_xxxxx    # API key from resend.com
+ALERT_NOTIFICATION_EMAIL=you@institution.edu`}
               </pre>
               <p className="text-xs text-[var(--text-muted)]">
-                Obtén tu API key en{" "}
+                Get your API key at{" "}
                 <a
                   href="https://resend.com"
                   target="_blank"
@@ -129,7 +129,7 @@ ALERT_NOTIFICATION_EMAIL=tu@institucion.edu`}
                 >
                   resend.com
                 </a>
-                . Reinicia el servidor de la API después de modificar el .env.
+                . Restart the API server after modifying .env.
               </p>
             </div>
           )}

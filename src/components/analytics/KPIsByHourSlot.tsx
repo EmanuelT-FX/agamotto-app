@@ -13,10 +13,10 @@ import {
 import type { KpisByHourSlot } from "@/lib/api";
 
 const SLOT_LABELS: Record<string, string> = {
-  madrugada: "Madrugada (0-6h)",
-  mañana: "Mañana (6-12h)",
-  tarde: "Tarde (12-18h)",
-  noche: "Noche (18-24h)",
+  madrugada: "Early morning (0-6h)",
+  mañana: "Morning (6-12h)",
+  tarde: "Afternoon (12-18h)",
+  noche: "Night (18-24h)",
 };
 
 interface Props {
@@ -50,7 +50,7 @@ export function KPIsByHourSlotChart({ data, siteId, cameraId }: Props) {
   if (aggregated.every((a) => a.runs === 0)) {
     return (
       <div className="h-64 flex items-center justify-center text-[var(--text-muted)] text-sm">
-        Sin datos por franja horaria
+        No data by time slot
       </div>
     );
   }
@@ -71,8 +71,8 @@ export function KPIsByHourSlotChart({ data, siteId, cameraId }: Props) {
           />
           <Legend />
           <Bar dataKey="runs" name="Runs" fill="var(--accent-blue)" radius={[4, 4, 0, 0]} />
-          <Bar dataKey="avg" name="Avg congestión" fill="var(--accent-emerald)" radius={[4, 4, 0, 0]} />
-          <Bar dataKey="max" name="Máx congestión" fill="var(--accent-amber)" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="avg" name="Avg congestion" fill="var(--accent-emerald)" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="max" name="Max congestion" fill="var(--accent-amber)" radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </div>

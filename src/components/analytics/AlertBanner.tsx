@@ -12,7 +12,7 @@ interface AlertBannerProps {
 
 export function AlertBanner({
   count,
-  label = "runs anómalos detectados",
+  label = "anomalous runs detected",
   runIds = [],
   variant = "warning",
 }: AlertBannerProps) {
@@ -37,7 +37,7 @@ export function AlertBanner({
             {runIds.length > 0 && (
               <p className="text-xs text-slate-500 mt-0.5">
                 Runs: {runIds.slice(0, 3).join(", ")}
-                {runIds.length > 3 && ` +${runIds.length - 3} más`}
+                {runIds.length > 3 && ` +${runIds.length - 3} more`}
               </p>
             )}
           </div>
@@ -47,7 +47,7 @@ export function AlertBanner({
             href={`/runs/${runIds[0]}`}
             className="flex items-center gap-1 text-sm text-slate-400 hover:text-slate-200 transition"
           >
-            Ver detalle
+            View detail
             <ChevronRight className="h-4 w-4" />
           </Link>
         )}

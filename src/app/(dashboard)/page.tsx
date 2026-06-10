@@ -59,7 +59,7 @@ function generateInsights(
 ): string[] {
   const insights: string[] = [];
   if (!overview || overview.total_runs === 0) {
-    insights.push("No hay datos de runs. Ejecuta el tracker y sube a Supabase para comenzar.");
+    insights.push("No run data yet. Run the tracker and upload to Supabase to get started.");
     return insights;
   }
 
@@ -68,26 +68,26 @@ function generateInsights(
   const yesterday = sortedDaily[sortedDaily.length - 2];
   if (today && yesterday && (yesterday.runs ?? 0) > 0) {
     const pct = Math.round(((today.runs ?? 0) - (yesterday.runs ?? 0)) / (yesterday.runs ?? 1) * 100);
-    if (pct > 10) insights.push(`Los runs de hoy aumentaron un ${pct}% respecto a ayer.`);
-    else if (pct < -10) insights.push(`Los runs de hoy disminuyeron un ${Math.abs(pct)}% respecto a ayer.`);
+    if (pct > 10) insights.push(`Today's runs increased ${pct}% compared to yesterday.`);
+    else if (pct < -10) insights.push(`Today's runs decreased ${Math.abs(pct)}% compared to yesterday.`);
   }
 
   if (overview.avg_congestion > 10)
-    insights.push(`La congestión media (${overview.avg_congestion.toFixed(1)}) supera el umbral típico — revisar posibles cuellos de botella.`);
+    insights.push(`Average congestion (${overview.avg_congestion.toFixed(1)}) exceeds the typical threshold — check for possible bottlenecks.`);
 
   if (anomalies.length > 0)
-    insights.push(`${anomalies.length} runs superaron el percentil 90 de congestión — posibles picos de tráfico.`);
+    insights.push(`${anomalies.length} runs exceeded the 90th percentile of congestion — possible traffic spikes.`);
 
   const aboveAvg = congestion.filter((c) => (c.pct_vs_camera_avg ?? 0) > 20);
   if (aboveAvg.length > 0)
-    insights.push(`${aboveAvg.length} runs estuvieron >20% por encima del promedio histórico de su cámara.`);
+    insights.push(`${aboveAvg.length} runs were >20% above their camera's historical average.`);
 
   const pctComplete = quality.pct_with_camera ?? 0;
   if (pctComplete < 80 && quality.total_runs > 5)
-    insights.push(`Completitud de datos: ${pctComplete}% de runs tienen cámara asignada. Considera enriquecer metadatos.`);
+    insights.push(`Data completeness: ${pctComplete}% of runs have an assigned camera. Consider enriching metadata.`);
 
   if (insights.length === 0)
-    insights.push("Todo dentro de parámetros normales. Sin anomalías detectadas.");
+    insights.push("Everything within normal parameters. No anomalies detected.");
 
   return insights;
 }
@@ -226,7 +226,7 @@ export default function OverviewPage() {
   if (loading) {
     return (
       <>
-        <Header title="Overview" subtitle="Monitoreo de tráfico · Vista general" />
+        <Header title="Overview" subtitle="Traffic monitoring · Overview" />
         <div className="p-6 space-y-6">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[1, 2, 3, 4].map((i) => <SkeletonCard key={i} />)}
@@ -243,7 +243,7 @@ export default function OverviewPage() {
     <>
       <Header
         title="Overview"
-        subtitle="Centro de mando · Monitoreo de tráfico y toma de decisiones"
+        subtitle="Command center · Traffic monitoring and decision-making"
         breadcrumbs={[{ label: "Overview" }]}
       />
       <div className="p-6 space-y-8">
@@ -264,7 +264,7 @@ export default function OverviewPage() {
               }}
               className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-2 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none"
             >
-              <option value="">Todos los sitios</option>
+              <option value="">All sites</option>
               {sites.map((s) => (
                 <option key={s.id} value={s.id}>{s.name}</option>
               ))}
@@ -275,7 +275,7 @@ export default function OverviewPage() {
               disabled={!reportSiteId}
               className="rounded-lg border border-[var(--border-default)] bg-[var(--bg-elevated)] px-2 py-1.5 text-xs text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:outline-none disabled:opacity-50"
             >
-              <option value="">Todas las cámaras</option>
+              <option value="">All cameras</option>
               {cameras
                 .filter((c) => !reportSiteId || c.site_id === reportSiteId)
                 .map((c) => (
@@ -292,7 +292,7 @@ export default function OverviewPage() {
               ) : (
                 <FileDown className="h-4 w-4" />
               )}
-              {weeklyReportLoading ? "Generando…" : "Reporte semanal (PDF)"}
+              {weeklyReportLoading ? "Generating…" : "Weekly report (PDF)"}
             </button>
           </div>
         </div>
@@ -306,31 +306,31 @@ export default function OverviewPage() {
             variant="blue"
           />
           <KPICard
-            title="Congestión media"
+            title="Average congestion"
             value={(overview?.avg_congestion ?? 0).toFixed(1)}
             icon={TrendingUp}
             variant="emerald"
           />
           <KPICard
-            title="Pico máximo"
+            title="Peak maximum"
             value={overview?.peak_congestion ?? 0}
             icon={Activity}
             variant="amber"
           />
           <KPICard
-            title="Runs hoy"
+            title="Runs today"
             value={todayRuns}
             icon={Clock}
             variant="violet"
           />
           <KPICard
-            title="Sitios"
+            title="Sites"
             value={overview?.sites_count ?? 0}
             icon={MapPin}
             variant="cyan"
           />
           <KPICard
-            title="Cámaras"
+            title="Cameras"
             value={overview?.cameras_count ?? 0}
             icon={Layers}
             variant="rose"
@@ -342,19 +342,19 @@ export default function OverviewPage() {
           <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-6 shadow-sm">
             <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-4 flex items-center gap-2 tracking-wide">
               <CheckCircle2 className="h-4 w-4 text-[var(--accent-emerald)]" />
-              Calidad de datos
+              Data quality
             </h3>
             <div className="flex flex-wrap gap-4">
               <div className={`px-3 py-2 rounded-lg ${qualityStatus === "good" ? "bg-[var(--accent-emerald-muted)]" : qualityStatus === "fair" ? "bg-[var(--accent-amber-muted)]" : "bg-[var(--accent-rose-muted)]"}`}>
-                <span className="text-xs text-[var(--text-muted)]">Con cámara</span>
+                <span className="text-xs text-[var(--text-muted)]">With camera</span>
                 <p className="text-lg font-semibold text-[var(--text-primary)]">{pctComplete}%</p>
               </div>
               <div className="px-3 py-2 rounded-lg bg-[var(--bg-muted)]">
-                <span className="text-xs text-[var(--text-muted)]">Con coords</span>
+                <span className="text-xs text-[var(--text-muted)]">With coords</span>
                 <p className="text-lg font-semibold text-[var(--text-primary)]">{qualitySafe.pct_with_coords ?? 0}%</p>
               </div>
               <div className="px-3 py-2 rounded-lg bg-[var(--bg-muted)]">
-                <span className="text-xs text-[var(--text-muted)]">Alta fiabilidad</span>
+                <span className="text-xs text-[var(--text-muted)]">High reliability</span>
                 <p className="text-lg font-semibold text-[var(--text-primary)]">
                   {qualitySafe.total_runs ? Math.round(((qualitySafe.runs_high_reliability ?? 0) / qualitySafe.total_runs) * 100) : 0}%
                 </p>
@@ -369,17 +369,17 @@ export default function OverviewPage() {
                 Insights
                 {aiSource === "openai" && (
                   <span className="text-xs px-2 py-0.5 rounded bg-[var(--accent-violet-muted)] text-[var(--accent-violet)]">
-                    Generado por IA (OpenAI)
+                    Generated by AI (OpenAI)
                   </span>
                 )}
                 {aiSource === "ollama" && (
                   <span className="text-xs px-2 py-0.5 rounded bg-[var(--accent-emerald-muted)] text-[var(--accent-emerald)]">
-                    Generado por IA (Ollama)
+                    Generated by AI (Ollama)
                   </span>
                 )}
                 {(aiSource === "heuristic" || (!aiSource && !aiInsights)) && (
                   <span className="text-xs px-2 py-0.5 rounded bg-[var(--bg-muted)] text-[var(--text-muted)]">
-                    Insights heurísticos
+                    Heuristic insights
                   </span>
                 )}
               </h3>
@@ -389,17 +389,17 @@ export default function OverviewPage() {
                 className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[var(--accent-violet-muted)] text-[var(--accent-violet)] hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed text-xs font-medium transition"
               >
                 {aiLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
-                {aiLoading ? "Generando…" : "Generar con IA"}
+                {aiLoading ? "Generating…" : "Generate with AI"}
               </button>
             </div>
             {aiError && (
               <p className="text-xs text-[var(--text-muted)] mb-2">
                 {aiError.includes("no configurada")
-                  ? "OpenAI no configurada. Usa Ollama local (ollama run llama3.2) o añade OPENAI_API_KEY en .env."
+                  ? "OpenAI not configured. Use local Ollama (ollama run llama3.2) or add OPENAI_API_KEY in .env."
                   : aiError.includes("Ollama no está")
-                    ? "Ollama no está ejecutándose. Ejecuta 'ollama serve' y 'ollama run llama3.2' en tu máquina."
+                    ? "Ollama is not running. Run 'ollama serve' and 'ollama run llama3.2' on your machine."
                     : aiError.includes("Límite") || aiError.includes("créditos")
-                      ? `${aiError} Se muestran insights heurísticos.`
+                      ? `${aiError} Showing heuristic insights.`
                       : aiError}
               </p>
             )}
@@ -418,10 +418,10 @@ export default function OverviewPage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-6 shadow-sm">
             <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-4 tracking-wide">
-              Actividad (período seleccionado)
+              Activity (selected period)
               {yesterdayRuns > 0 && (
                 <span className="ml-2 text-xs text-[var(--text-muted)]">
-                  · Hoy: {todayRuns} · Ayer: {yesterdayRuns}
+                  · Today: {todayRuns} · Yesterday: {yesterdayRuns}
                   {todayRuns !== yesterdayRuns && (
                     <span className={todayRuns > yesterdayRuns ? " text-[var(--accent-emerald)]" : " text-[var(--accent-rose)]"}>
                       {" "}({todayRuns > yesterdayRuns ? "+" : ""}{todayRuns - yesterdayRuns})
@@ -465,47 +465,47 @@ export default function OverviewPage() {
               </div>
             ) : (
               <div className="h-48 flex items-center justify-center text-[var(--text-muted)] text-sm">
-                Sin datos de actividad
+                No activity data
               </div>
             )}
           </div>
 
           <div className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-6 shadow-sm">
-            <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-4 tracking-wide">Accesos rápidos</h3>
+            <h3 className="text-sm font-semibold text-[var(--text-primary)] mb-4 tracking-wide">Quick links</h3>
             <div className="space-y-2">
               <Link
                 href="/upload"
                 className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-[var(--bg-hover)] transition group"
               >
-                <span className="text-sm text-[var(--text-primary)]">Subir video para análisis</span>
+                <span className="text-sm text-[var(--text-primary)]">Upload video for analysis</span>
                 <ChevronRight className="h-4 w-4 text-[var(--text-tertiary)] group-hover:text-[var(--accent-blue)]" />
               </Link>
               <Link
                 href="/runs"
                 className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-[var(--bg-hover)] transition group"
               >
-                <span className="text-sm text-[var(--text-primary)]">Ver todas las grabaciones</span>
+                <span className="text-sm text-[var(--text-primary)]">View all recordings</span>
                 <ChevronRight className="h-4 w-4 text-[var(--text-tertiary)] group-hover:text-[var(--accent-blue)]" />
               </Link>
               <Link
                 href="/analytics"
                 className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-[var(--bg-hover)] transition group"
               >
-                <span className="text-sm text-[var(--text-primary)]">Analytics detallado</span>
+                <span className="text-sm text-[var(--text-primary)]">Detailed analytics</span>
                 <ChevronRight className="h-4 w-4 text-[var(--text-tertiary)] group-hover:text-[var(--accent-blue)]" />
               </Link>
               <Link
                 href="/alerts"
                 className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-[var(--bg-hover)] transition group"
               >
-                <span className="text-sm text-[var(--text-primary)]">Dashboard de alertas</span>
+                <span className="text-sm text-[var(--text-primary)]">Alerts dashboard</span>
                 <ChevronRight className="h-4 w-4 text-[var(--text-tertiary)] group-hover:text-[var(--accent-blue)]" />
               </Link>
               <Link
                 href="/map"
                 className="flex items-center justify-between py-2 px-3 rounded-lg hover:bg-[var(--bg-hover)] transition group"
               >
-                <span className="text-sm text-[var(--text-primary)]">Mapa de sitios</span>
+                <span className="text-sm text-[var(--text-primary)]">Sites map</span>
                 <ChevronRight className="h-4 w-4 text-[var(--text-tertiary)] group-hover:text-[var(--accent-blue)]" />
               </Link>
             </div>

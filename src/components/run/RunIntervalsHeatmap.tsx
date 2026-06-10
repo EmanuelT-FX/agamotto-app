@@ -35,7 +35,7 @@ export function RunIntervalsHeatmap({ intervals }: RunIntervalsHeatmapProps) {
         const inv = intervals[idx];
         const start = inv?.interval_start_sec ?? 0;
         const end = inv?.interval_end_sec ?? start + 1;
-        return `Intervalo: ${start.toFixed(1)}s - ${end.toFixed(1)}s<br/>Promedio: ${v != null ? v.toFixed(1) : "—"}`;
+        return `Interval: ${start.toFixed(1)}s - ${end.toFixed(1)}s<br/>Average: ${v != null ? v.toFixed(1) : "—"}`;
       },
     },
     grid: { left: 60, right: 80, top: 24, bottom: 40 },
@@ -57,7 +57,7 @@ export function RunIntervalsHeatmap({ intervals }: RunIntervalsHeatmapProps) {
     },
     yAxis: {
       type: "category" as const,
-      data: ["Congestión"],
+      data: ["Congestion"],
       splitArea: { show: false },
       axisLine: { show: false },
       axisLabel: { color: "#64748b", fontSize: 10 },
@@ -76,7 +76,7 @@ export function RunIntervalsHeatmap({ intervals }: RunIntervalsHeatmapProps) {
     },
     series: [
       {
-        name: "Congestión",
+        name: "Congestion",
         type: "heatmap",
         data: heatmapData,
         label: { show: false },
