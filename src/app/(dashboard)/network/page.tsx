@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { getSites, getCameras, getRuns, type SitePoint, type CameraPoint, type Run } from "@/lib/api";
+import { downloadBlob } from "@/lib/exportUtils";
 import { Header } from "@/components/Header";
 import { format, subDays } from "date-fns";
 import { MapPin, Video, Film, Download, Image, LayoutGrid } from "lucide-react";
@@ -385,12 +386,7 @@ export default function NetworkPage() {
     const blob = new Blob([new XMLSerializer().serializeToString(svg)], {
       type: "image/svg+xml",
     });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `grafo-red-${format(new Date(), "yyyyMMdd-HHmm")}.svg`;
-    a.click();
-    URL.revokeObjectURL(url);
+    downloadBlob(blob, `grafo-red-${format(new Date(), "yyyyMMdd-HHmm")}.svg`);
   }, [graphData, dimensions, showCommunities]);
 
   return (

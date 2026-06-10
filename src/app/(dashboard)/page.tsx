@@ -18,6 +18,7 @@ import {
   type DataQuality,
   type CongestionVsCamera,
 } from "@/lib/api";
+import { downloadBlob } from "@/lib/exportUtils";
 import { Header } from "@/components/Header";
 import {
   Video,
@@ -165,12 +166,7 @@ export default function OverviewPage() {
         site_id: reportSiteId || undefined,
         camera_id: reportCameraId || undefined,
       });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `reporte-ejecutivo-${dateFrom}-${dateTo}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadBlob(blob, `reporte-ejecutivo-${dateFrom}-${dateTo}.pdf`);
     } catch (e) {
       console.error("Error descargando reporte semanal:", e);
     } finally {

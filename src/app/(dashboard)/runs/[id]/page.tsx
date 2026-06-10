@@ -20,6 +20,7 @@ import {
   type IntervalPoint,
   type PredictionPoint,
 } from "@/lib/api";
+import { downloadBlob } from "@/lib/exportUtils";
 import { Header } from "@/components/Header";
 import {
   ArrowLeft,
@@ -528,12 +529,7 @@ export default function RunDetailPage() {
                   onClick={async () => {
                     try {
                       const blob = await fetch(run.report_url!).then((r) => r.blob());
-                      const url = URL.createObjectURL(blob);
-                      const a = document.createElement("a");
-                      a.href = url;
-                      a.download = `reporte-${run.id}.pdf`;
-                      a.click();
-                      URL.revokeObjectURL(url);
+                      downloadBlob(blob, `reporte-${run.id}.pdf`);
                       toast.success("PDF descargado");
                     } catch {
                       window.open(run.report_url!, "_blank");
@@ -552,12 +548,7 @@ export default function RunDetailPage() {
                 onClick={async () => {
                   try {
                     const blob = await getRunReport(run.id);
-                    const url = URL.createObjectURL(blob);
-                    const a = document.createElement("a");
-                    a.href = url;
-                    a.download = `reporte-${run.id}.pdf`;
-                    a.click();
-                    URL.revokeObjectURL(url);
+                    downloadBlob(blob, `reporte-${run.id}.pdf`);
                     toast.success("PDF generado y descargado");
                   } catch (e) {
                     toast.error(

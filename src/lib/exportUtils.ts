@@ -1,6 +1,22 @@
 /**
- * Utilidades de exportación: CSV y Excel (nivel Palantir).
+ * Utilidades de exportación de archivos (CSV, PDF, SVG…).
  */
+
+/**
+ * Dispara la descarga de un Blob en el navegador.
+ *
+ * Primitivo único para toda descarga de archivo: crea un object URL temporal,
+ * simula el click en un <a download> y libera el URL. Antes este patrón estaba
+ * duplicado en cada sitio que exportaba un PDF o CSV.
+ */
+export function downloadBlob(blob: Blob, filename: string) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(url);
+}
 
 export function downloadCsv(filename: string, rows: Record<string, string | number | null | undefined>[]) {
   if (rows.length === 0) return;
@@ -19,12 +35,7 @@ export function downloadCsv(filename: string, rows: Record<string, string | numb
     ),
   ].join("\n");
   const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8" });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
+  downloadBlob(blob, filename);
 }
 
 /** Genera CSV de runs para Analytics/Overview */

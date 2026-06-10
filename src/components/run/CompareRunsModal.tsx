@@ -5,6 +5,7 @@ import { X, FileDown, AlertCircle } from "lucide-react";
 import { toast } from "sonner";
 import type { Run } from "@/lib/api";
 import { postCompareRuns } from "@/lib/api";
+import { downloadBlob } from "@/lib/exportUtils";
 
 interface CompareRunsModalProps {
   runs: Run[];
@@ -39,12 +40,7 @@ export function CompareRunsModal({ runs, onClose }: CompareRunsModalProps) {
     setLoading(true);
     try {
       const blob = await postCompareRuns(ids);
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `comparativo-${ids.slice(0, 3).join("-")}.pdf`;
-      a.click();
-      URL.revokeObjectURL(url);
+      downloadBlob(blob, `comparativo-${ids.slice(0, 3).join("-")}.pdf`);
       toast.success("PDF comparativo descargado");
       onClose();
     } catch (e) {
