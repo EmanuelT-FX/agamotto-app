@@ -1,0 +1,39 @@
+name: CI
+
+# Runs on every push and PR against main. If a check fails, the commit/PR is
+# marked red so a broken build never reaches main (and never deploys).
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  # Typecheck: fast static check of the whole app with the TypeScript compiler.
+  typecheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: TypeScript typecheck
+        run: npx tsc --noEmit
+
+  # Build: the real "will it deploy?" check. `next build` compiles the app and
+  # type-checks it; if it passes, the app is deployable.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Next.js build
+        run: npm run build

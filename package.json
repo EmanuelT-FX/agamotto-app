@@ -42,6 +42,8 @@
   },
   "devDependencies": {
     "@tailwindcss/forms": "^0.5.9",
+    "@types/d3-force": "^3.0.10",
+    "@types/dagre": "^0.7.54",
     "@types/mapbox-gl": "^3.4.1",
     "@types/node": "^20",
     "@types/react": "^18",

@@ -1,6 +1,0 @@
-{
-  "/(dashboard)/runs/[id]/page": "app/(dashboard)/runs/[id]/page.js",
-  "/(dashboard)/page": "app/(dashboard)/page.js",
-  "/(dashboard)/network/page": "app/(dashboard)/network/page.js",
-  "/(dashboard)/runs/page": "app/(dashboard)/runs/page.js"
-}

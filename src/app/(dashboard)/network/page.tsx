@@ -14,6 +14,8 @@ import Graph from "graphology";
 import louvain from "graphology-communities-louvain";
 import { forceRadial } from "d3-force";
 
+import type { ForceGraphMethods } from "react-force-graph-2d";
+
 const ForceGraph2D = dynamic(() => import("react-force-graph-2d"), { ssr: false });
 
 type GraphNode = {
@@ -149,7 +151,7 @@ function buildGraphData(
 
 function applyDagreLayout(data: GraphData, width: number, height: number): GraphData {
   const g = new dagre.graphlib.Graph();
-  g.setGraph({ rankDir: "TB", nodesep: 40, ranksep: 60 });
+  g.setGraph({ rankdir: "TB", nodesep: 40, ranksep: 60 });
   g.setDefaultEdgeLabel(() => ({}));
 
   const nodeSize = 24;
@@ -221,7 +223,7 @@ export default function NetworkPage() {
   const [highlightNode, setHighlightNode] = useState<GraphNode | null>(null);
   const [temporalDate, setTemporalDate] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const graphRef = useRef<{ d3Force: (name: string, fn: unknown) => void; d3ReheatSimulation: () => void } | null>(null);
+  const graphRef = useRef<ForceGraphMethods | undefined>(undefined);
   const [dimensions, setDimensions] = useState({ width: 800, height: 600 });
 
   useEffect(() => {
