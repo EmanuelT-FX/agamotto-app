@@ -2,25 +2,10 @@
 
 import dynamic from "next/dynamic";
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import {
-  getRun,
-  getRunCounts,
-  getRunKpis,
-  getRunAlerts,
-  getRunIntervals,
-  getRunPredictions,
-  getRunReport,
-  postGenerateRunInsights,
-  type Run,
-  type CountPoint,
-  type KpiPoint,
-  type AlertPoint,
-  type IntervalPoint,
-  type PredictionPoint,
-} from "@/lib/api";
+import { getRunReport, postGenerateRunInsights } from "@/lib/api";
+import { useRunDetail } from "@/hooks/useRunDetail";
 import { downloadBlob } from "@/lib/exportUtils";
 import { Header } from "@/components/Header";
 import {
@@ -83,38 +68,7 @@ export default function RunDetailPage() {
   const [aiLoading, setAiLoading] = useState(false);
   const [aiSource, setAiSource] = useState<string | null>(null);
 
-  // React Query: cachea el detalle por run id. Volver a un run ya visto
-  // (dentro de staleTime) carga al instante sin refetchear.
-  const { data, isLoading: loading, error: queryError } = useQuery({
-    queryKey: ["run-detail", id],
-    enabled: !!id,
-    queryFn: async () => {
-      const [r, c, k, a, i, p] = await Promise.all([
-        getRun(id),
-        getRunCounts(id),
-        getRunKpis(id),
-        getRunAlerts(id),
-        getRunIntervals(id),
-        getRunPredictions(id),
-      ]);
-      return {
-        run: r,
-        counts: c.counts,
-        kpis: k.kpis,
-        alerts: a.alerts,
-        intervals: i.intervals,
-        predictions: p.predictions,
-      };
-    },
-  });
-
-  const run = data?.run ?? null;
-  const counts = data?.counts ?? [];
-  const kpis = data?.kpis ?? [];
-  const alerts = data?.alerts ?? [];
-  const intervals = data?.intervals ?? [];
-  const predictions = data?.predictions ?? [];
-  const error = queryError ? (queryError as Error).message : null;
+  const { run, counts, kpis, alerts, intervals, predictions, loading, error } = useRunDetail(id);
 
   const videoUrl = run?.asset_urls?.["video_url"];
   const heatmapKeys = run?.asset_urls

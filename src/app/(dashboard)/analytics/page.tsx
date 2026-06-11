@@ -1,36 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
-import {
-  getAnalyticsOverview,
-  getStatsBySite,
-  getStatsByCamera,
-  getHeatmapTemporal,
-  getClassTrends,
-  getAnomalyRuns,
-  getTopZones,
-  getDailySummary,
-  getRuns,
-  getPredictionsByCamera,
-  getPredictionsBySite,
-  getKpisByHourSlot,
-  getCongestionVsCamera,
-  getDataQuality,
-  type AnalyticsOverview,
-  type StatsBySite,
-  type StatsByCamera,
-  type HeatmapCell,
-  type ClassTrendPoint,
-  type TopZonePoint,
-  type DailySummaryPoint,
-  type Run,
-  type PredictionsByCamera,
-  type PredictionsBySite,
-  type KpisByHourSlot,
-  type DataQuality,
-} from "@/lib/api";
+import { useAnalyticsData } from "@/hooks/useAnalyticsData";
 import { Header } from "@/components/Header";
 import { format, subDays } from "date-fns";
 import {
@@ -95,87 +67,25 @@ export default function AnalyticsPage() {
   const dateTo = format(new Date(), "yyyy-MM-dd");
   const dateFrom = format(subDays(new Date(), days), "yyyy-MM-dd");
 
-  // React Query: cachea por (rango de fechas + drill-down). Al revisitar la
-  // página con los mismos filtros, carga instantánea sin refetchear.
-  const { data, isLoading: loading, error: queryError } = useQuery({
-    queryKey: ["analytics", dateFrom, dateTo, days, drillDownSiteId, drillDownCameraId],
-    queryFn: async () => {
-      const [
-        overview,
-        bySite,
-        byCamera,
-        heatmap,
-        classTrends,
-        anomalies,
-        topZones,
-        daily,
-        runsRes,
-        predictionsByCamera,
-        predictionsBySite,
-        kpisByHourSlot,
-        congestionVsCamera,
-        dataQuality,
-      ] = await Promise.all([
-        getAnalyticsOverview(),
-        getStatsBySite(),
-        getStatsByCamera(),
-        getHeatmapTemporal(),
-        getClassTrends(days * 2),
-        getAnomalyRuns(15),
-        getTopZones(15),
-        getDailySummary(days),
-        getRuns({
-          limit: 100,
-          date_from: dateFrom,
-          date_to: dateTo,
-          site_id: drillDownSiteId ?? undefined,
-          camera_id: drillDownCameraId ?? undefined,
-        }),
-        getPredictionsByCamera(),
-        getPredictionsBySite(),
-        getKpisByHourSlot({
-          site_id: drillDownSiteId ?? undefined,
-          camera_id: drillDownCameraId ?? undefined,
-        }),
-        getCongestionVsCamera(50),
-        getDataQuality(),
-      ]);
-      return {
-        overview,
-        bySite,
-        byCamera,
-        heatmap,
-        classTrends,
-        anomalies,
-        topZones,
-        daily,
-        runs: runsRes.runs,
-        totalRuns: runsRes.total,
-        predictionsByCamera,
-        predictionsBySite,
-        kpisByHourSlot,
-        congestionVsCamera,
-        dataQuality,
-      };
-    },
-  });
-
-  const overview = data?.overview ?? null;
-  const bySite = data?.bySite ?? [];
-  const byCamera = data?.byCamera ?? [];
-  const heatmap = data?.heatmap ?? [];
-  const classTrends = data?.classTrends ?? [];
-  const anomalies = data?.anomalies ?? [];
-  const topZones = data?.topZones ?? [];
-  const daily = data?.daily ?? [];
-  const runs = data?.runs ?? [];
-  const totalRuns = data?.totalRuns ?? 0;
-  const predictionsByCamera = data?.predictionsByCamera ?? [];
-  const predictionsBySite = data?.predictionsBySite ?? [];
-  const kpisByHourSlot = data?.kpisByHourSlot ?? [];
-  const congestionVsCamera = data?.congestionVsCamera ?? [];
-  const dataQuality = data?.dataQuality ?? null;
-  const error = queryError ? (queryError as Error).message : null;
+  const {
+    overview,
+    bySite,
+    byCamera,
+    heatmap,
+    classTrends,
+    anomalies,
+    topZones,
+    daily,
+    runs,
+    totalRuns,
+    predictionsByCamera,
+    predictionsBySite,
+    kpisByHourSlot,
+    congestionVsCamera,
+    dataQuality,
+    loading,
+    error,
+  } = useAnalyticsData({ days, dateFrom, dateTo, drillDownSiteId, drillDownCameraId });
 
   if (loading) {
     return (
