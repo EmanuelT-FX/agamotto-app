@@ -1,23 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import {
-  getDailySummary,
-  getAnalyticsOverview,
-  getDataQuality,
-  getAnomalyRuns,
-  getCongestionVsCamera,
   getWeeklyReport,
-  getSites,
-  getCameras,
   postGenerateInsights,
-  type DailySummaryPoint,
   type AnalyticsOverview,
-  type DataQuality,
+  type DailySummaryPoint,
   type CongestionVsCamera,
+  type DataQuality,
 } from "@/lib/api";
+import { useOverviewData } from "@/hooks/useOverviewData";
 import { downloadBlob } from "@/lib/exportUtils";
 import { Header } from "@/components/Header";
 import {
@@ -98,28 +91,18 @@ export default function OverviewPage() {
   const dateTo = format(new Date(), "yyyy-MM-dd");
   const dateFrom = format(subDays(new Date(), days), "yyyy-MM-dd");
 
-  const { data: daily = [], isLoading: loadingDaily } = useQuery({
-    queryKey: ["daily", days],
-    queryFn: () => getDailySummary(days),
-  });
-  const { data: overview = null, isLoading: loadingOverview } = useQuery({
-    queryKey: ["overview"],
-    queryFn: () => getAnalyticsOverview(),
-  });
-  const { data: quality, isLoading: loadingQuality } = useQuery({
-    queryKey: ["dataQuality"],
-    queryFn: () => getDataQuality(),
-  });
-  const { data: anomalies = [] } = useQuery({
-    queryKey: ["anomalies"],
-    queryFn: () => getAnomalyRuns(5),
-  });
-  const { data: congestion = [] } = useQuery({
-    queryKey: ["congestionVsCamera"],
-    queryFn: () => getCongestionVsCamera(50),
-  });
-  const { data: sites = [] } = useQuery({ queryKey: ["sites"], queryFn: getSites });
-  const { data: cameras = [] } = useQuery({ queryKey: ["cameras"], queryFn: () => getCameras() });
+  const {
+    daily,
+    overview,
+    quality,
+    anomalies,
+    congestion,
+    sites,
+    cameras,
+    loadingDaily,
+    loadingOverview,
+    loadingQuality,
+  } = useOverviewData(days);
 
   const [aiInsights, setAiInsights] = useState<string[] | null>(null);
   const [aiSource, setAiSource] = useState<"openai" | "ollama" | "heuristic" | null>(null);
