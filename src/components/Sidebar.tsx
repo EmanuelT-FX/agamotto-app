@@ -12,11 +12,13 @@ import {
   Upload,
   Gauge,
   Network,
+  Cctv,
 } from "lucide-react";
 import { AuthButton } from "./AuthButton";
 
 const navItems = [
   { href: "/", label: "Overview", icon: LayoutDashboard },
+  { href: "/monitoring", label: "Live", icon: Cctv },
   { href: "/runs", label: "Runs", icon: Video },
   { href: "/upload", label: "Upload", icon: Upload },
   { href: "/map", label: "Map", icon: Map },

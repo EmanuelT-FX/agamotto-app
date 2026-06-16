@@ -7,17 +7,8 @@ export interface DailySummaryPoint {
   max_total_count?: number;
 }
 
-export interface PeaksPoint {
-  hour?: string;
-  max_total_count?: number;
-}
-
 export async function getDailySummary(limit = 14): Promise<DailySummaryPoint[]> {
   return fetchApi<DailySummaryPoint[]>(`/api/v1/stats/daily?limit=${limit}`);
-}
-
-export async function getPeaks(limit = 168): Promise<PeaksPoint[]> {
-  return fetchApi<PeaksPoint[]>(`/api/v1/stats/peaks?limit=${limit}`);
 }
 
 // --- Analytics ---
@@ -135,14 +126,6 @@ export async function getHeatmapTemporal(): Promise<HeatmapCell[]> {
 
 export async function getClassTrends(limit = 90): Promise<ClassTrendPoint[]> {
   return fetchApi<ClassTrendPoint[]>(`/api/v1/stats/class-trends?limit=${limit}`);
-}
-
-export async function getClassTrendsWeekly(limit = 52): Promise<ClassTrendPoint[]> {
-  return fetchApi<ClassTrendPoint[]>(`/api/v1/stats/class-trends-weekly?limit=${limit}`);
-}
-
-export async function getClassTrendsMonthly(limit = 24): Promise<ClassTrendPoint[]> {
-  return fetchApi<ClassTrendPoint[]>(`/api/v1/stats/class-trends-monthly?limit=${limit}`);
 }
 
 // --- Métricas derivadas y calidad (nivel Palantir) ---

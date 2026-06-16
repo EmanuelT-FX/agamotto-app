@@ -9,6 +9,7 @@ import {
 import { Header } from "@/components/Header";
 import { NotificationFiltersSection } from "@/components/settings/NotificationFiltersSection";
 import { SitesCamerasSection } from "@/components/settings/SitesCamerasSection";
+import { ChangePasswordSection } from "@/components/settings/ChangePasswordSection";
 import { CheckCircle2, XCircle, Mail, Loader2 } from "lucide-react";
 
 export default function SettingsPage() {
@@ -48,7 +49,7 @@ export default function SettingsPage() {
         subtitle="Notifications and preferences"
         breadcrumbs={[{ label: "Settings" }]}
       />
-      <div className="p-6 space-y-8 max-w-3xl">
+      <div className="p-6 space-y-8 max-w-3xl mx-auto">
         <section className="rounded-xl border border-[var(--border-default)] bg-[var(--bg-elevated)] p-6">
           <h2 className="text-base font-semibold text-[var(--text-primary)] flex items-center gap-2 mb-4">
             <Mail className="h-5 w-5 text-[var(--accent-primary)]" />
@@ -138,6 +139,8 @@ ALERT_NOTIFICATION_EMAIL=you@institution.edu`}
         <NotificationFiltersSection />
 
         <SitesCamerasSection />
+
+        <ChangePasswordSection />
       </div>
     </>
   );
